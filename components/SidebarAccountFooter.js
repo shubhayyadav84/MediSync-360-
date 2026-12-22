@@ -22,6 +22,12 @@ export default function SidebarAccountFooter({ onOpenSettings }) {
             email: parsed.email || "user@medisync360.in",
             avatarUrl: parsed.avatarUrl || "",
           });
+          if (parsed.theme) {
+            document.documentElement.setAttribute("data-theme", parsed.theme);
+          }
+          if (parsed.compactMode !== undefined) {
+            document.documentElement.setAttribute("data-density", parsed.compactMode ? "compact" : "comfortable");
+          }
         }
       } catch {}
     }
