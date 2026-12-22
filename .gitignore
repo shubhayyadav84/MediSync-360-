@@ -1,9 +1,14 @@
 node_modules
+**/node_modules
 .next
+**/.next
 out
 .env
 .env.local
 .env*.local
+frontend/.env
+frontend/.env.local
+frontend/.env*.local
 backend/.env
 backend/__pycache__
 **/__pycache__
