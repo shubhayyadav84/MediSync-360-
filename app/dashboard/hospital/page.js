@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Building2, CheckCircle2, HeartPulse, LogOut, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
 
 export default function HospitalDashboard() {
+  const router = useRouter();
   const [hospitals, setHospitals] = useState([]);
   const [selectedId, setSelectedId] = useState(2); // Hospital B default
   const [requests, setRequests] = useState([]);
@@ -42,6 +44,10 @@ export default function HospitalDashboard() {
   }
 
   useEffect(() => {
+    if (!localStorage.getItem("medisync_user")) {
+      router.replace("/login");
+      return;
+    }
     loadData(selectedId);
   }, [selectedId]);
 
@@ -108,7 +114,7 @@ export default function HospitalDashboard() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Link href="/dashboard/dispatcher" className="btn-outline btn-sm">Switch: Dispatcher</Link>
           <Link href="/dashboard/ambulance" className="btn-outline btn-sm">Switch: Ambulance</Link>
-          <Link href="/login" className="dash-nav-btn" style={{ color: "#F87171" }}>
+          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
             <LogOut size={16} /> Logout
           </Link>
         </div>

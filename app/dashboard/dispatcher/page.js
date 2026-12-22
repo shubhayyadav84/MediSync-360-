@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -72,6 +73,7 @@ const MUMBAI_PRESETS = [
 const PIE_COLORS = ["#16C7A3", "#38BDF8", "#F59E0B", "#EF4444", "#A78BFA", "#EC4899"];
 
 export default function DispatcherDashboard() {
+  const router = useRouter();
   const [tab, setTab] = useState("overview");
   const [emergencies, setEmergencies] = useState([]);
   const [hospitals, setHospitals] = useState([]);
@@ -140,6 +142,10 @@ export default function DispatcherDashboard() {
   }
 
   useEffect(() => {
+    if (!localStorage.getItem("medisync_user")) {
+      router.replace("/login");
+      return;
+    }
     loadAll();
   }, []);
 
@@ -376,7 +382,7 @@ export default function DispatcherDashboard() {
           <Link href="/dashboard/hospital" className="btn-outline btn-sm">
             Switch: Hospital Desk
           </Link>
-          <Link href="/login" className="dash-nav-btn" style={{ color: "#F87171" }}>
+          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
             <LogOut size={16} /> Logout
           </Link>
         </div>

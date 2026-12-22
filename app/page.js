@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -86,8 +87,27 @@ const STEPS = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
   const [liveHospitals, setLiveHospitals] = useState([]);
   const [activeStage, setActiveStage] = useState(0);
+
+  function handleLaunchDashboard() {
+    try {
+      const raw = localStorage.getItem("medisync_user");
+      if (raw) {
+        const user = JSON.parse(raw);
+        const roleRoutes = {
+          dispatcher: "/dashboard/dispatcher",
+          hospital: "/dashboard/hospital",
+          ambulance: "/dashboard/ambulance",
+          admin: "/dashboard/admin",
+        };
+        router.push(roleRoutes[user?.role] || "/dashboard/dispatcher");
+        return;
+      }
+    } catch {}
+    router.push("/login");
+  }
 
   useEffect(() => {
     apiFetch("/api/hospitals")
@@ -231,9 +251,9 @@ export default function HomePage() {
             </p>
 
             <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginBottom: 48 }}>
-              <Link href="/dashboard/dispatcher" className="btn-dark">
+              <button type="button" onClick={handleLaunchDashboard} className="btn-dark">
                 Launch Dashboard <ArrowRight size={16} />
-              </Link>
+              </button>
               <Link href="/login" className="btn-outline" style={{ borderRadius: 999, padding: "11px 22px" }}>
                 Get Started / Sign In
               </Link>

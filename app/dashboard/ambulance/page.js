@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Ambulance, HeartPulse, LogOut, Navigation, RefreshCw } from "lucide-react";
@@ -19,6 +20,7 @@ const JOURNEY_STEPS = [
 ];
 
 export default function AmbulanceDashboard() {
+  const router = useRouter();
   const [ambulances, setAmbulances] = useState([]);
   const [selectedAmbId, setSelectedAmbId] = useState(1);
   const [emergencies, setEmergencies] = useState([]);
@@ -50,6 +52,10 @@ export default function AmbulanceDashboard() {
   }
 
   useEffect(() => {
+    if (!localStorage.getItem("medisync_user")) {
+      router.replace("/login");
+      return;
+    }
     loadAll();
   }, []);
 
@@ -131,7 +137,7 @@ export default function AmbulanceDashboard() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Link href="/dashboard/dispatcher" className="btn-outline btn-sm">Switch: Dispatcher</Link>
           <Link href="/dashboard/hospital" className="btn-outline btn-sm">Switch: Hospital Desk</Link>
-          <Link href="/login" className="dash-nav-btn" style={{ color: "#F87171" }}>
+          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
             <LogOut size={16} /> Logout
           </Link>
         </div>
