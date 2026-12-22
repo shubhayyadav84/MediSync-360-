@@ -159,7 +159,7 @@ export default function AmbulanceDashboard() {
         </div>
 
         {toast && (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, background: "rgba(56,189,248,0.14)", color: "#38BDF8", fontWeight: 600, fontSize: "0.86rem" }}>
+          <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, background: "#eff6ff", color: "#2563eb", fontWeight: 600, fontSize: "0.86rem" }}>
             {toast}
           </div>
         )}

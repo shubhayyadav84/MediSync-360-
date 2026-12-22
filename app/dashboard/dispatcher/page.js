@@ -505,7 +505,7 @@ export default function DispatcherDashboard() {
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
                       {backupCandidates.map((b) => (
-                        <div key={b.hospital_id} style={{ padding: 12, borderRadius: 10, background: "#080D18", border: "1px solid rgba(148,163,184,0.18)" }}>
+                        <div key={b.hospital_id} style={{ padding: 12, borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
                           <div style={{ fontWeight: 700, fontSize: "0.88rem" }}>{b.hospital_name}</div>
                           <div style={{ fontSize: "0.78rem", color: "#94A3B8", margin: "4px 0 8px" }}>
                             Score: {b.readiness_score}/100 · {b.distance_km} km · {b.eta_minutes} min ETA · ICU Free: {b.icu_available}
@@ -765,12 +765,12 @@ export default function DispatcherDashboard() {
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   {preAlerts.map((pa) => (
-                    <div key={pa.id} style={{ padding: 12, borderRadius: 10, background: "#080D18", border: "1px solid rgba(148,163,184,0.14)" }}>
+                    <div key={pa.id} style={{ padding: 12, borderRadius: 10, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8rem", marginBottom: 6 }}>
                         <span style={{ fontWeight: 700, color: "#16C7A3" }}>{pa.emergency_code} → {pa.hospital_name}</span>
                         <span className="badge badge-teal">ETA {pa.eta_minutes}m · {pa.status}</span>
                       </div>
-                      <p style={{ fontSize: "0.84rem", color: "#E2E8F0" }}>{pa.ai_summary}</p>
+                      <p style={{ fontSize: "0.84rem", color: "#334155" }}>{pa.ai_summary}</p>
                     </div>
                   ))}
                 </div>
@@ -833,7 +833,7 @@ export default function DispatcherDashboard() {
               <h2 style={{ fontSize: "1.1rem", fontWeight: 800, marginBottom: 12 }}>Active Ambulances</h2>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 {ambulances.map((a) => (
-                  <div key={a.id} style={{ padding: 12, borderRadius: 12, background: "#080D18", border: "1px solid rgba(148,163,184,0.14)" }}>
+                  <div key={a.id} style={{ padding: 12, borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <strong style={{ fontSize: "0.92rem" }}>{a.vehicle_number}</strong>
                       <span className="badge badge-blue">{a.status}</span>

@@ -26,8 +26,9 @@ export default function LeafletMap({
       zoomControl: true,
     });
 
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
+    // Standard OpenStreetMap tiles (free, no API key required)
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
     }).addTo(map);
 
@@ -48,11 +49,10 @@ export default function LeafletMap({
 
     group.clearLayers();
 
-    // Flood zones (MonsoonShield)
     floodZones.forEach((z) => {
       L.circle([z.lat, z.lng], {
-        color: "#F59E0B",
-        fillColor: "#F59E0B",
+        color: "#d97706",
+        fillColor: "#f59e0b",
         fillOpacity: 0.22,
         radius: z.radius_m || 380,
         weight: 2,
@@ -61,14 +61,13 @@ export default function LeafletMap({
         .addTo(group);
     });
 
-    // Hospitals
     hospitals.forEach((h) => {
       const ready = h.resources && h.resources.available_icu_beds > 0 && h.resources.confirmation_status === "Confirmed";
-      const color = ready ? "#16C7A3" : "#EF4444";
+      const color = ready ? "#059669" : "#dc2626";
       L.circleMarker([h.latitude, h.longitude], {
         radius: 9,
-        color: "#080D18",
-        weight: 2,
+        color: "#ffffff",
+        weight: 2.5,
         fillColor: color,
         fillOpacity: 0.95,
       })
@@ -80,36 +79,33 @@ export default function LeafletMap({
         .addTo(group);
     });
 
-    // Ambulances
     ambulances.forEach((a) => {
       L.circleMarker([a.latitude, a.longitude], {
         radius: 8,
         color: "#ffffff",
-        weight: 2,
-        fillColor: "#38BDF8",
+        weight: 2.5,
+        fillColor: "#2563eb",
         fillOpacity: 1,
       })
         .bindPopup(`<b>🚑 ${a.vehicle_number}</b><br/>Operator: ${a.operator_name}<br/>Status: ${a.status}`)
         .addTo(group);
     });
 
-    // Emergency Incident
     if (emergencyPoint) {
       L.circleMarker([emergencyPoint.lat, emergencyPoint.lng], {
         radius: 10,
         color: "#ffffff",
-        weight: 2,
-        fillColor: "#EF4444",
+        weight: 2.5,
+        fillColor: "#dc2626",
         fillOpacity: 0.95,
       })
         .bindPopup(`<b>🚨 Emergency Location</b><br/>${emergencyPoint.label || "Active Incident"}`)
         .addTo(group);
     }
 
-    // Route Polyline
     if (routeCoords && routeCoords.length > 1) {
       const poly = L.polyline(routeCoords, {
-        color: "#16C7A3",
+        color: "#2563eb",
         weight: 5,
         opacity: 0.9,
         dashArray: "10, 6",
@@ -128,8 +124,8 @@ export default function LeafletMap({
         height,
         borderRadius: "14px",
         overflow: "hidden",
-        border: "1px solid rgba(148,163,184,0.18)",
-        background: "#0B1120",
+        border: "1px solid #e2e8f0",
+        background: "#f1f5f9",
       }}
     />
   );

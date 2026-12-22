@@ -173,7 +173,7 @@ export default function HospitalDashboard() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {requests.map((r) => (
-                <div key={r.id} style={{ padding: 16, borderRadius: 12, background: "#080D18", border: "1px solid rgba(148,163,184,0.18)" }}>
+                <div key={r.id} style={{ padding: 16, borderRadius: 12, background: "#f8fafc", border: "1px solid #e2e8f0" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
                     <div>
                       <span style={{ fontWeight: 800, fontFamily: "var(--font-mono)", marginRight: 10 }}>{r.emergency_code}</span>
@@ -183,7 +183,7 @@ export default function HospitalDashboard() {
                       {r.status}
                     </span>
                   </div>
-                  <p style={{ fontSize: "0.84rem", color: "#CBD5E1", marginBottom: 6 }}>
+                  <p style={{ fontSize: "0.84rem", color: "#475569", marginBottom: 6 }}>
                     <b>Symptoms:</b> {r.symptoms} · <b>Location:</b> {r.location_address}
                   </p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
@@ -264,7 +264,7 @@ export default function HospitalDashboard() {
           <div className="card">
             <h2 style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: 10 }}>Received ER Pre-Alerts</h2>
             {preAlerts.map((pa) => (
-              <div key={pa.id} style={{ padding: 12, borderRadius: 10, background: "#080D18", marginBottom: 8 }}>
+              <div key={pa.id} style={{ padding: 12, borderRadius: 10, background: "#f8fafc", marginBottom: 8 }}>
                 <div style={{ fontWeight: 700, color: "#16C7A3", fontSize: "0.84rem" }}>
                   {pa.emergency_code} · ETA {pa.eta_minutes} mins
                 </div>

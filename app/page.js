@@ -10,75 +10,54 @@ import {
   Building2,
   CheckCircle2,
   CloudRain,
+  Github,
   HeartPulse,
   ShieldCheck,
   Sparkles,
-  Timer,
   WifiOff,
 } from "lucide-react";
 import { apiFetch } from "../lib/api";
 
-const DEMO_HOSPITAL_CARDS = [
-  {
-    name: "Kurla Care & Trauma Centre (Hospital A)",
-    area: "Kurla · 2.5 km",
-    icu: 0,
-    spec: "Cardiologist: Available",
-    score: "Unfit (No ICU)",
-    tone: "red",
-  },
-  {
-    name: "Sion Apex Heart & Critical Care (Hospital B)",
-    area: "Sion · 4.8 km",
-    icu: 5,
-    spec: "Cardiologist: Available",
-    score: "96 / 100 · Ready",
-    tone: "teal",
-  },
-  {
-    name: "Ghatkopar Metro General (Hospital C)",
-    area: "Ghatkopar · 6.9 km",
-    icu: 3,
-    spec: "Cardiologist: Unavailable",
-    score: "Unfit (No Specialist)",
-    tone: "amber",
-  },
-];
-
 const FEATURES = [
   {
     icon: ShieldCheck,
-    color: "#16C7A3",
+    color: "#059669",
+    bg: "#ecfdf5",
     title: "Ready-to-Receive Handshake",
     desc: "Hospital administrators explicitly accept or reject incoming emergencies before the ambulance commits.",
   },
   {
     icon: Activity,
-    color: "#38BDF8",
+    color: "#2563eb",
+    bg: "#eff6ff",
     title: "Smart Readiness Engine",
     desc: "Deterministic weighted scoring across specialists (25%), ICU beds (25%), ER beds, equipment, and freshness.",
   },
   {
     icon: CloudRain,
-    color: "#F59E0B",
+    color: "#d97706",
+    bg: "#fffbeb",
     title: "MonsoonShield Routing",
     desc: "OSRM-powered Mumbai corridors engineered to avoid simulated waterlogging hotspots and road closures.",
   },
   {
     icon: Sparkles,
-    color: "#A78BFA",
+    color: "#7c3aed",
+    bg: "#f5f3ff",
     title: "Gemini ER Pre-Alerts",
     desc: "Generates structured, minimum-necessary clinical handover summaries for receiving ER teams.",
   },
   {
     icon: Building2,
-    color: "#16C7A3",
+    color: "#0284c7",
+    bg: "#f0f9ff",
     title: "Dynamic Backup Hospital",
     desc: "If a primary hospital rejects or loses capacity, the next best facility is immediately proposed.",
   },
   {
     icon: WifiOff,
-    color: "#EF4444",
+    color: "#dc2626",
+    bg: "#fef2f2",
     title: "Freshness & Offline Guard",
     desc: "Tracks data staleness (Verified / Stale / Unverified) and caches critical routes during network drops.",
   },
@@ -86,22 +65,22 @@ const FEATURES = [
 
 const STEPS = [
   {
-    step: "01",
+    step: "STEP 01",
     title: "Log Emergency in Seconds",
     desc: "Dispatcher captures location (GPS/manual), category, and severity while dispatching the nearest available ambulance.",
   },
   {
-    step: "02",
+    step: "STEP 02",
     title: "Deterministic Readiness Match",
     desc: "Mandatory specialist, ICU, and equipment checks filter out unfit nearby hospitals like Hospital A.",
   },
   {
-    step: "03",
+    step: "STEP 03",
     title: "Two-Way Hospital Handshake",
-    desc: "Hospital B confirms 'HOSPITAL READY TO RECEIVE' while Hospital D is locked as an automatic backup.",
+    desc: "Hospital B confirms 'HOSPITAL READY TO RECEIVE' while a backup facility is locked on standby.",
   },
   {
-    step: "04",
+    step: "STEP 04",
     title: "MonsoonShield Route & Pre-Alert",
     desc: "Ambulance follows a flood-safe OSRM corridor while Gemini sends a structured ER pre-alert.",
   },
@@ -109,35 +88,35 @@ const STEPS = [
 
 export default function HomePage() {
   const [liveHospitals, setLiveHospitals] = useState([]);
-  const [activePulse, setActivePulse] = useState(0);
+  const [activeStage, setActiveStage] = useState(0);
 
   useEffect(() => {
     apiFetch("/api/hospitals")
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) setLiveHospitals(data.slice(0, 3));
+        if (Array.isArray(data) && data.length > 0) setLiveHospitals(data.slice(0, 4));
       })
       .catch(() => {});
 
-    const iv = setInterval(() => setActivePulse((p) => (p + 1) % 3), 2400);
+    const iv = setInterval(() => setActiveStage((s) => (s + 1) % 4), 2600);
     return () => clearInterval(iv);
   }, []);
 
   return (
-    <div style={{ background: "#080D18", color: "#F8FAFC", minHeight: "100vh" }}>
-      {/* Navbar */}
+    <div style={{ background: "#ffffff", color: "#0f172a", minHeight: "100vh" }}>
+      {/* Clean Top Navbar */}
       <header
         style={{
           position: "sticky",
           top: 0,
           zIndex: 40,
-          background: "rgba(8, 13, 24, 0.86)",
-          backdropFilter: "blur(14px)",
-          borderBottom: "1px solid rgba(148, 163, 184, 0.14)",
+          background: "rgba(255, 255, 255, 0.9)",
+          backdropFilter: "blur(12px)",
+          borderBottom: "1px solid #f1f5f9",
         }}
       >
         <div
           style={{
-            maxWidth: 1220,
+            maxWidth: 1180,
             margin: "0 auto",
             padding: "14px 20px",
             display: "flex",
@@ -146,277 +125,277 @@ export default function HomePage() {
             gap: 16,
           }}
         >
-          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.1rem" }}>
-            <span
-              style={{
-                width: 36,
-                height: 36,
-                borderRadius: 10,
-                background: "linear-gradient(135deg, #16C7A3, #38BDF8)",
-                color: "#06131A",
-                display: "grid",
-                placeItems: "center",
-              }}
-            >
-              <HeartPulse size={20} />
-            </span>
-            <span>
-              MediSync <span style={{ color: "#16C7A3" }}>360</span>
-            </span>
-          </Link>
+          <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
+            <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.05rem" }}>
+              <span
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 9,
+                  background: "#0f172a",
+                  color: "#ffffff",
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
+                <HeartPulse size={17} />
+              </span>
+              <span>MediSync 360</span>
+            </Link>
 
-          <nav style={{ display: "flex", gap: 26, fontSize: "0.9rem", color: "#94A3B8", fontWeight: 500 }} className="hide-mobile">
-            <a href="#top">Home</a>
-            <a href="#how-it-works">How It Works</a>
-            <a href="#features">Features</a>
-            <a href="#hospitals">Hospitals</a>
-            <a href="#about">About</a>
-          </nav>
+            <nav style={{ display: "flex", gap: 24, fontSize: "0.88rem", color: "#64748b", fontWeight: 500 }}>
+              <a href="#features">Features</a>
+              <a href="#how-it-works">How It Works</a>
+              <a href="#hospitals">Hospitals</a>
+              <a href="#about">About</a>
+            </nav>
+          </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Link href="/login" className="btn-outline btn-sm">
-              Login
-            </Link>
-            <Link href="/dashboard/dispatcher" className="btn-teal btn-sm">
-              Get Started <ArrowRight size={15} />
+            <a
+              href="https://github.com/shubhayyadav84/MediSync-360-"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-outline btn-sm"
+              style={{ borderRadius: 999 }}
+            >
+              <Github size={15} /> GitHub
+            </a>
+            <Link href="/login" className="btn-dark" style={{ padding: "8px 18px", fontSize: "0.84rem" }}>
+              Login <ArrowRight size={14} />
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
+      {/* InsightFlow-Style Hero */}
       <section
-        id="top"
         style={{
-          position: "relative",
-          overflow: "hidden",
-          padding: "72px 20px 84px",
+          padding: "76px 20px 64px",
           background:
-            "radial-gradient(circle at 18% 20%, rgba(22, 199, 163, 0.14), transparent 42%), radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.14), transparent 42%)",
+            "radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.06), transparent 55%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+          textAlign: "center",
         }}
       >
-        <div
-          style={{
-            maxWidth: 1220,
-            margin: "0 auto",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
-            gap: 44,
-            alignItems: "center",
-          }}
-        >
+        <div style={{ maxWidth: 980, margin: "0 auto" }}>
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.45 }}
           >
-            <div className="badge badge-teal" style={{ marginBottom: 18 }}>
-              <span className="pulse-dot" /> GOLDEN-HOUR HOSPITAL COORDINATION · MUMBAI DEMO
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                padding: "6px 14px",
+                borderRadius: 999,
+                background: "#ffffff",
+                border: "1px solid #e2e8f0",
+                fontSize: "0.78rem",
+                fontWeight: 600,
+                color: "#475569",
+                marginBottom: 24,
+                boxShadow: "0 2px 8px rgba(15,23,42,0.04)",
+              }}
+            >
+              <Sparkles size={14} color="#2563eb" />
+              Golden-Hour Hospital Coordination · Mumbai Demo
             </div>
 
             <h1
               style={{
-                fontSize: "clamp(2.2rem, 4.4vw, 3.6rem)",
+                fontSize: "clamp(2.4rem, 5.2vw, 4rem)",
                 fontWeight: 800,
-                lineHeight: 1.08,
-                letterSpacing: "-0.03em",
-                marginBottom: 18,
+                lineHeight: 1.07,
+                letterSpacing: "-0.035em",
+                color: "#0f172a",
+                maxWidth: 780,
+                margin: "0 auto 20px",
               }}
             >
               Every Second Matters.{" "}
-              <span
-                style={{
-                  background: "linear-gradient(90deg, #16C7A3, #38BDF8)",
-                  WebkitBackgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
-                Every Hospital Must Be Ready.
-              </span>
+              <span style={{ color: "#2563eb" }}>Every Hospital Must Be Ready.</span>
             </h1>
 
-            <p style={{ color: "#94A3B8", fontSize: "1.06rem", maxWidth: 560, marginBottom: 28 }}>
-              Intelligent ambulance routing and real-time hospital coordination for faster, smarter
-              emergency response. Don&apos;t just find the nearest hospital — find the one ready to save a life.
-            </p>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 34 }}>
-              <Link href="/dashboard/dispatcher" className="btn-teal">
-                Start Emergency Coordination <ArrowRight size={17} />
-              </Link>
-              <Link href="/login" className="btn-outline">
-                Explore Live Dashboard
-              </Link>
-            </div>
-
-            {/* Demo Stats */}
-            <div
+            <p
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(3, 1fr)",
-                gap: 14,
-                paddingTop: 20,
-                borderTop: "1px solid rgba(148, 163, 184, 0.14)",
+                fontSize: "1.05rem",
+                color: "#64748b",
+                maxWidth: 620,
+                margin: "0 auto 30px",
+                lineHeight: 1.6,
               }}
             >
-              {[
-                ["8 Hospitals", "Simulated Mumbai Feed"],
-                ["< 5 sec", "Readiness & Handshake"],
-                ["100% Failover", "Dynamic Backup Lock"],
-              ].map(([val, lbl]) => (
-                <div key={lbl}>
-                  <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#16C7A3" }}>{val}</div>
-                  <div style={{ fontSize: "0.76rem", color: "#94A3B8" }}>{lbl}</div>
-                </div>
-              ))}
+              MediSync 360 orchestrates ambulance dispatch, deterministic hospital readiness scoring,
+              Ready-to-Receive handshakes, and MonsoonShield routing — one intelligent platform.
+            </p>
+
+            <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginBottom: 48 }}>
+              <Link href="/dashboard/dispatcher" className="btn-dark">
+                Launch Dashboard <ArrowRight size={16} />
+              </Link>
+              <Link href="/login" className="btn-outline" style={{ borderRadius: 999, padding: "11px 22px" }}>
+                Get Started / Sign In
+              </Link>
             </div>
           </motion.div>
 
-          {/* Animated Ambulance & Readiness Radar Visual */}
+          {/* macOS 3-Pane Workspace Preview Window (like InsightFlow AI) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="card"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
             style={{
-              background: "linear-gradient(160deg, #111827, #0B1120)",
-              border: "1px solid rgba(56, 189, 248, 0.25)",
-              boxShadow: "0 24px 70px rgba(0, 0, 0, 0.55)",
+              background: "#ffffff",
+              border: "1px solid #e2e8f0",
+              borderRadius: 18,
+              boxShadow: "0 24px 60px -18px rgba(15, 23, 42, 0.12)",
+              overflow: "hidden",
+              textAlign: "left",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: "0.9rem" }}>
-                <Ambulance size={18} color="#38BDF8" /> Live Kurla Cardiac Simulation
+            {/* Window Top Bar */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "12px 18px",
+                borderBottom: "1px solid #f1f5f9",
+                background: "#fafcff",
+              }}
+            >
+              <div style={{ display: "flex", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f56" }} />
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ffbd2e" }} />
+                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#27c93f" }} />
               </div>
-              <span className="badge badge-teal">Demo Data</span>
+              <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "#94a3b8" }}>
+                case_id: EMG-2026-101 · Kurla Cardiac
+              </span>
+              <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}>medisync360.in</span>
             </div>
 
-            {/* Animated SVG Map */}
-            <div style={{ background: "#080D18", borderRadius: 12, padding: 12, border: "1px solid rgba(148,163,184,0.12)", marginBottom: 16 }}>
-              <svg viewBox="0 0 460 220" style={{ width: "100%", height: "auto", display: "block" }}>
-                <defs>
-                  <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#16C7A3" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="#16C7A3" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                {/* Grid streets */}
-                <path d="M0 55H460M0 115H460M0 175H460M95 0V220M230 0V220M365 0V220" stroke="#1E293B" strokeWidth="7" />
+            {/* 3-Pane Content */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "190px 1fr 220px",
+                minHeight: 280,
+              }}
+            >
+              {/* Left Sidebar */}
+              <div style={{ padding: 16, borderRight: "1px solid #f1f5f9", background: "#fcfdff" }}>
+                <div style={{ fontSize: "0.68rem", fontWeight: 700, color: "#94a3b8", letterSpacing: "0.08em", marginBottom: 10 }}>
+                  WORKSPACE
+                </div>
+                {[
+                  ["Live Dispatch", true],
+                  ["Hospital Network", false],
+                  ["MonsoonShield", false],
+                  ["ER Pre-Alerts", false],
+                ].map(([label, active]) => (
+                  <div
+                    key={label}
+                    style={{
+                      padding: "8px 10px",
+                      borderRadius: 8,
+                      fontSize: "0.8rem",
+                      fontWeight: 600,
+                      marginBottom: 4,
+                      background: active ? "#f1f5f9" : "transparent",
+                      color: active ? "#0f172a" : "#64748b",
+                    }}
+                  >
+                    {label}
+                  </div>
+                ))}
+              </div>
 
-                {/* Flooded road hazard */}
-                <circle cx="230" cy="115" r="26" fill="rgba(245, 158, 11, 0.16)" stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="4 4" />
-                <text x="230" y="152" textAnchor="middle" fill="#FBBF24" fontSize="9.5" fontWeight="600">
-                  🌧️ Flooded Zone Avoided
-                </text>
+              {/* Center Live Feed */}
+              <div style={{ padding: 20, borderRight: "1px solid #f1f5f9" }}>
+                <div
+                  style={{
+                    padding: "10px 14px",
+                    borderRadius: 10,
+                    border: "1px solid #e2e8f0",
+                    fontSize: "0.84rem",
+                    fontWeight: 600,
+                    marginBottom: 16,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
+                >
+                  <span className="badge badge-red">CRITICAL</span>
+                  <span>Cardiac emergency logged in Kurla West · Dispatching MH-02-AMB-101</span>
+                </div>
 
-                {/* MonsoonShield Route */}
-                <path
-                  id="heroRoute"
-                  d="M75 175 L95 175 L95 55 L365 55"
-                  fill="none"
-                  stroke="#16C7A3"
-                  strokeWidth="4.5"
-                  className="animated-route"
-                />
+                <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: "0.82rem" }}>
+                  {[
+                    ["Readiness Engine:", "Hospital A (2.5 km) excluded — ICU Unavailable."],
+                    ["Best Match:", "Hospital B (Sion Apex · 4.8 km) scored 96/100 (ICU + Cardiologist Ready)."],
+                    ["Handshake:", "Ready-to-Receive confirmed by Hospital B Desk in 3.4s."],
+                    ["MonsoonShield:", "Flood-free corridor + Gemini ER pre-alert delivered."],
+                  ].map(([title, desc], idx) => (
+                    <motion.div
+                      key={title}
+                      animate={{ opacity: idx <= activeStage ? 1 : 0.4 }}
+                      style={{ display: "flex", gap: 8, alignItems: "flex-start", color: "#334155" }}
+                    >
+                      <CheckCircle2 size={15} color={idx <= activeStage ? "#059669" : "#cbd5e1"} style={{ marginTop: 2, flexShrink: 0 }} />
+                      <div>
+                        <b style={{ color: "#0f172a" }}>{title}</b> {desc}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
 
-                {/* Hospital A (Nearest but No ICU) */}
-                <circle cx="230" cy="175" r="14" fill="#EF4444" opacity="0.9" />
-                <text x="230" y="179" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800">✕</text>
-                <text x="230" y="202" textAnchor="middle" fill="#FCA5A5" fontSize="9.5">Hospital A · No ICU</text>
-
-                {/* Hospital B (Ready) */}
-                <circle cx="365" cy="55" r="38" fill="url(#radarGlow)" />
-                <circle cx="365" cy="55" r="17" fill="#16C7A3" />
-                <text x="365" y="61" textAnchor="middle" fill="#041218" fontSize="19" fontWeight="800">+</text>
-                <text x="365" y="86" textAnchor="middle" fill="#34D399" fontSize="10" fontWeight="700">
-                  Hospital B · READY (96%)
-                </text>
-
-                {/* Animated Ambulance Marker */}
-                <circle r="9" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="2.5">
-                  <animateMotion dur="4.2s" repeatCount="indefinite">
-                    <mpath href="#heroRoute" />
-                  </animateMotion>
-                </circle>
-              </svg>
-            </div>
-
-            {/* Live Readiness Mini-Cards */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {(liveHospitals.length > 0 ? liveHospitals : DEMO_HOSPITAL_CARDS).map((h, idx) => {
-                const isLive = !!h.resources;
-                const icu = isLive ? h.resources.available_icu_beds : h.icu;
-                const badgeClass =
-                  icu > 0 && (isLive ? h.specialists?.cardiologist : h.tone === "teal")
-                    ? "badge-teal"
-                    : icu === 0
-                    ? "badge-red"
-                    : "badge-amber";
-                return (
-                  <motion.div
-                    key={h.name}
-                    animate={{ borderColor: activePulse === idx ? "rgba(22,199,163,0.45)" : "rgba(148,163,184,0.12)" }}
+              {/* Right Status */}
+              <div style={{ padding: 16, background: "#fcfdff" }}>
+                <div style={{ fontSize: "0.68rem", fontWeight: 700, color: "#94a3b8", letterSpacing: "0.08em", marginBottom: 12 }}>
+                  COORDINATION STATUS
+                </div>
+                {[
+                  ["Readiness Engine", "verified", "#059669"],
+                  ["Hospital B Desk", "ready", "#2563eb"],
+                  ["Backup Lock", "standby", "#d97706"],
+                  ["Pre-Alert AI", "sent", "#059669"],
+                ].map(([k, v, c]) => (
+                  <div
+                    key={k}
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      padding: "10px 12px",
-                      borderRadius: 10,
-                      background: "#080D18",
-                      border: "1px solid rgba(148,163,184,0.12)",
-                      fontSize: "0.82rem",
+                      padding: "8px 10px",
+                      borderRadius: 8,
+                      border: "1px solid #f1f5f9",
+                      background: "#ffffff",
+                      marginBottom: 8,
+                      fontSize: "0.78rem",
                     }}
                   >
-                    <div>
-                      <div style={{ fontWeight: 700 }}>{h.name}</div>
-                      <div style={{ color: "#94A3B8", fontSize: "0.75rem" }}>
-                        {h.area} · ICU Free: {icu}
-                      </div>
-                    </div>
-                    <span className={`badge ${badgeClass}`}>
-                      {isLive ? h.confidence_label : h.score}
-                    </span>
-                  </motion.div>
-                );
-              })}
+                    <span style={{ fontWeight: 600, color: "#334155" }}>{k}</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontWeight: 700, color: c }}>{v}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" style={{ padding: "72px 20px", background: "#0B1120", borderTop: "1px solid rgba(148,163,184,0.1)" }}>
-        <div style={{ maxWidth: 1220, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 42 }}>
-            <span className="badge badge-blue" style={{ marginBottom: 10 }}>WORKFLOW</span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800 }}>Four Steps to Confirmed Readiness</h2>
-          </div>
-
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 18 }}>
-            {STEPS.map((s) => (
-              <motion.div
-                key={s.step}
-                whileHover={{ y: -4 }}
-                className="card"
-                style={{ background: "#111827" }}
-              >
-                <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#16C7A3", marginBottom: 8 }}>
-                  STEP {s.step}
-                </div>
-                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
-                <p style={{ fontSize: "0.86rem", color: "#94A3B8" }}>{s.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Features */}
-      <section id="features" style={{ padding: "76px 20px" }}>
-        <div style={{ maxWidth: 1220, margin: "0 auto" }}>
+      <section id="features" style={{ padding: "72px 20px", background: "#ffffff" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 42 }}>
-            <span className="badge badge-teal" style={{ marginBottom: 10 }}>CORE INNOVATIONS</span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800 }}>Built for Golden-Hour Coordination</h2>
+            <span className="badge badge-blue" style={{ marginBottom: 10 }}>CAPABILITIES</span>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800, letterSpacing: "-0.02em" }}>
+              Built for Golden-Hour Coordination
+            </h2>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 18 }}>
@@ -426,19 +405,19 @@ export default function HomePage() {
                 <div key={f.title} className="card">
                   <div
                     style={{
-                      width: 40,
-                      height: 40,
+                      width: 38,
+                      height: 38,
                       borderRadius: 10,
-                      background: "rgba(255,255,255,0.04)",
+                      background: f.bg,
                       display: "grid",
                       placeItems: "center",
                       marginBottom: 14,
                     }}
                   >
-                    <Icon size={20} color={f.color} />
+                    <Icon size={19} color={f.color} />
                   </div>
                   <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
-                  <p style={{ fontSize: "0.86rem", color: "#94A3B8" }}>{f.desc}</p>
+                  <p style={{ fontSize: "0.86rem", color: "#64748b" }}>{f.desc}</p>
                 </div>
               );
             })}
@@ -446,29 +425,64 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Hospitals Preview & About */}
-      <section id="hospitals" style={{ padding: "64px 20px", background: "#0B1120", borderTop: "1px solid rgba(148,163,184,0.1)" }}>
-        <div style={{ maxWidth: 1220, margin: "0 auto", textAlign: "center" }}>
-          <h2 style={{ fontSize: "1.85rem", fontWeight: 800, marginBottom: 10 }}>
-            Ready to test the full multi-role platform?
-          </h2>
-          <p style={{ color: "#94A3B8", maxWidth: 620, margin: "0 auto 26px" }}>
-            Sign in with any of the 4 role dashboards — Emergency Dispatcher, Hospital Administrator,
-            Ambulance Operator, or System Administrator.
-          </p>
-          <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
-            <Link href="/login" className="btn-teal">
-              Launch Demo Role Login <ArrowRight size={16} />
-            </Link>
-            <Link href="/dashboard/dispatcher" className="btn-outline">
-              Open Dispatcher Console
-            </Link>
+      {/* How It Works */}
+      <section id="how-it-works" style={{ padding: "72px 20px", background: "#f8fafc", borderTop: "1px solid #f1f5f9" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 42 }}>
+            <span className="badge badge-teal" style={{ marginBottom: 10 }}>WORKFLOW</span>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800, letterSpacing: "-0.02em" }}>
+              Four Steps to Confirmed Readiness
+            </h2>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 18 }}>
+            {STEPS.map((s) => (
+              <div key={s.step} className="card">
+                <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#2563eb", marginBottom: 8 }}>{s.step}</div>
+                <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
+                <p style={{ fontSize: "0.85rem", color: "#64748b" }}>{s.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      <footer id="about" style={{ padding: "36px 20px", borderTop: "1px solid rgba(148,163,184,0.12)", textAlign: "center", color: "#94A3B8", fontSize: "0.82rem" }}>
-        <div style={{ fontWeight: 700, color: "#F8FAFC", marginBottom: 6 }}>
+      {/* Live Hospitals Preview */}
+      <section id="hospitals" style={{ padding: "72px 20px", background: "#ffffff" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 24 }}>
+            <div>
+              <h2 style={{ fontSize: "1.65rem", fontWeight: 800 }}>Live Mumbai Hospital Feed (Demo)</h2>
+              <p style={{ fontSize: "0.88rem", color: "#64748b" }}>
+                Real-time simulated readiness fetched directly from Neon PostgreSQL
+              </p>
+            </div>
+            <Link href="/login" className="btn-teal">
+              Open Role Workspace <ArrowRight size={15} />
+            </Link>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
+            {liveHospitals.map((h) => (
+              <div key={h.id} className="card">
+                <div style={{ fontWeight: 700, fontSize: "0.95rem", marginBottom: 4 }}>{h.name}</div>
+                <div style={{ fontSize: "0.78rem", color: "#64748b", marginBottom: 12 }}>{h.area} · {h.tier}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span style={{ fontSize: "0.82rem", fontWeight: 600 }}>
+                    ICU Free: {h.resources?.available_icu_beds ?? 0}
+                  </span>
+                  <span className={`badge ${h.confidence_label === "Verified" ? "badge-teal" : "badge-amber"}`}>
+                    {h.confidence_label}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <footer id="about" style={{ padding: "36px 20px", background: "#f8fafc", borderTop: "1px solid #e2e8f0", textAlign: "center", color: "#64748b", fontSize: "0.82rem" }}>
+        <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>
           MediSync 360 · Team Rock&amp;Roll · Lokmanya Tilak College of Engineering · Singularity 2.0
         </div>
         <div>

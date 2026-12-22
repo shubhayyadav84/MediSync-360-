@@ -105,7 +105,7 @@ export default function AdminDashboard() {
         </div>
 
         {toast && (
-          <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, background: "rgba(22,199,163,0.14)", color: "#34D399", fontWeight: 600 }}>
+          <div style={{ marginBottom: 16, padding: 12, borderRadius: 10, background: "#ecfdf5", color: "#059669", fontWeight: 600 }}>
             {toast}
           </div>
         )}
