@@ -6,12 +6,13 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Activity,
-  Ambulance,
   ArrowRight,
   Building2,
   CheckCircle2,
   CloudRain,
   HeartPulse,
+  Pause,
+  Play,
   ShieldCheck,
   Sparkles,
   WifiOff,
@@ -66,23 +67,50 @@ const FEATURES = [
 const STEPS = [
   {
     step: "STEP 01",
-    title: "Log Emergency in Seconds",
-    desc: "Dispatcher captures location (GPS/manual), category, and severity while dispatching the nearest available ambulance.",
+    gradient: "linear-gradient(155deg, #059669 0%, #047857 100%)",
+    title: "Log emergency in seconds",
+    desc: "Dispatcher captures pickup location, clinical urgency, and required specialty while assigning an ambulance.",
   },
   {
     step: "STEP 02",
-    title: "Deterministic Readiness Match",
-    desc: "Mandatory specialist, ICU, and equipment checks filter out unfit nearby hospitals like Hospital A.",
+    gradient: "linear-gradient(155deg, #6d28d9 0%, #4f46e5 100%)",
+    title: "Score hospital readiness",
+    desc: "Mandatory specialist, ICU, and equipment checks filter out unfit nearby hospitals automatically.",
   },
   {
     step: "STEP 03",
-    title: "Two-Way Hospital Handshake",
-    desc: "Hospital B confirms 'HOSPITAL READY TO RECEIVE' while a backup facility is locked on standby.",
+    gradient: "linear-gradient(155deg, #2563eb 0%, #1d4ed8 100%)",
+    title: "Confirm handshake & backup",
+    desc: "Target hospital confirms Ready-to-Receive while a verified backup facility is locked on standby.",
   },
   {
     step: "STEP 04",
-    title: "MonsoonShield Route & Pre-Alert",
-    desc: "Ambulance follows a flood-safe OSRM corridor while Gemini sends a structured ER pre-alert.",
+    gradient: "linear-gradient(155deg, #0284c7 0%, #1e40af 100%)",
+    title: "MonsoonShield route & pre-alert",
+    desc: "Ambulance follows a flood-free OSRM corridor while Gemini delivers a structured ER pre-alert.",
+  },
+];
+
+const FAQS = [
+  {
+    cat: "DATA & SIMULATION",
+    q: "Is the hospital availability data live?",
+    a: "No. This prototype uses a simulated Mumbai hospital availability feed stored in Neon PostgreSQL for demonstration at Singularity 2.0.",
+  },
+  {
+    cat: "HOSPITAL MATCHING",
+    q: "Why not just route to the nearest hospital?",
+    a: "The nearest hospital often lacks the required ICU bed, cath lab, or on-duty specialist. MediSync 360 ranks by verified treatment readiness first.",
+  },
+  {
+    cat: "FAILOVER & BACKUP",
+    q: "What happens if the chosen hospital declines or loses capacity?",
+    a: "MediSync 360 automatically calculates and proposes the next suitable backup hospital, updating the ambulance only after dispatcher confirmation.",
+  },
+  {
+    cat: "CLINICAL SUPPORT",
+    q: "Does MediSync 360 replace medical judgement?",
+    a: "No. It is a coordination and decision-support platform for ambulance crews, hospital desks, and dispatchers, who always make the final call.",
   },
 ];
 
@@ -90,6 +118,8 @@ export default function HomePage() {
   const router = useRouter();
   const [liveHospitals, setLiveHospitals] = useState([]);
   const [activeStage, setActiveStage] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [openFaq, setOpenFaq] = useState(0);
 
   function handleLaunchDashboard() {
     try {
@@ -115,90 +145,88 @@ export default function HomePage() {
         if (Array.isArray(data) && data.length > 0) setLiveHospitals(data.slice(0, 4));
       })
       .catch(() => {});
-
-    const iv = setInterval(() => setActiveStage((s) => (s + 1) % 4), 2600);
-    return () => clearInterval(iv);
   }, []);
+
+  useEffect(() => {
+    if (!autoPlay) return;
+    const iv = setInterval(() => setActiveStage((s) => (s + 1) % 4), 2400);
+    return () => clearInterval(iv);
+  }, [autoPlay]);
 
   return (
     <div style={{ background: "#ffffff", color: "#0f172a", minHeight: "100vh" }}>
-      {/* Clean Top Navbar */}
-      <header
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 40,
-          background: "rgba(255, 255, 255, 0.9)",
-          backdropFilter: "blur(12px)",
-          borderBottom: "1px solid #f1f5f9",
-        }}
-      >
-        <div
+      {/* Floating Navbar */}
+      <div style={{ position: "sticky", top: 14, zIndex: 40, padding: "0 20px" }}>
+        <header
           style={{
-            maxWidth: 1180,
+            maxWidth: 1120,
             margin: "0 auto",
-            padding: "14px 20px",
+            padding: "10px 16px 10px 20px",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             gap: 16,
+            background: "rgba(255, 255, 255, 0.92)",
+            backdropFilter: "blur(14px)",
+            border: "1px solid #e2e8f0",
+            borderRadius: 16,
+            boxShadow: "0 10px 30px -12px rgba(15, 23, 42, 0.12)",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-            <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.05rem" }}>
-              <span
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 9,
-                  background: "#0f172a",
-                  color: "#ffffff",
-                  display: "grid",
-                  placeItems: "center",
-                }}
-              >
-                <HeartPulse size={17} />
-              </span>
-              <span>MediSync 360</span>
-            </Link>
-
-            <nav style={{ display: "flex", gap: 24, fontSize: "0.88rem", color: "#64748b", fontWeight: 500 }}>
-              <a href="#features">Features</a>
-              <a href="#how-it-works">How It Works</a>
-              <a href="#hospitals">Hospitals</a>
-              <a href="#about">About</a>
-            </nav>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <a
-              href="https://github.com/shubhayyadav84/MediSync-360-"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-outline btn-sm"
-              style={{ borderRadius: 999 }}
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.05rem" }}>
+            <span
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                background: "#0f172a",
+                color: "#ffffff",
+                display: "grid",
+                placeItems: "center",
+              }}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg> GitHub
-            </a>
-            <Link href="/login" className="btn-dark" style={{ padding: "8px 18px", fontSize: "0.84rem" }}>
-              Login <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </header>
+              <HeartPulse size={18} />
+            </span>
+            <span>MediSync 360</span>
+          </Link>
 
-      {/* InsightFlow-Style Hero */}
+          <nav style={{ display: "flex", gap: 26, fontSize: "0.88rem", color: "#64748b", fontWeight: 500 }}>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#hospitals">Hospitals</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <Link href="/login" style={{ fontSize: "0.88rem", fontWeight: 600, color: "#475569" }}>
+              Log in
+            </Link>
+            <button
+              type="button"
+              onClick={handleLaunchDashboard}
+              className="btn-teal btn-sm"
+              style={{ borderRadius: 10, padding: "8px 16px" }}
+            >
+              Get Started
+            </button>
+          </div>
+        </header>
+      </div>
+
+      {/* Hero Section */}
       <section
         style={{
-          padding: "76px 20px 64px",
+          padding: "68px 20px 72px",
+          marginTop: -64,
+          paddingTop: 124,
           background:
-            "radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.06), transparent 55%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+            "radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.07), transparent 55%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
           textAlign: "center",
         }}
       >
-        <div style={{ maxWidth: 980, margin: "0 auto" }}>
+        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
@@ -210,16 +238,16 @@ export default function HomePage() {
                 padding: "6px 14px",
                 borderRadius: 999,
                 background: "#ffffff",
-                border: "1px solid #e2e8f0",
-                fontSize: "0.78rem",
-                fontWeight: 600,
-                color: "#475569",
-                marginBottom: 24,
-                boxShadow: "0 2px 8px rgba(15,23,42,0.04)",
+                border: "1px solid #dbeafe",
+                fontSize: "0.76rem",
+                fontWeight: 700,
+                color: "#2563eb",
+                marginBottom: 22,
+                boxShadow: "0 2px 10px rgba(37,99,235,0.08)",
               }}
             >
-              <Sparkles size={14} color="#2563eb" />
-              Golden-Hour Hospital Coordination · Mumbai Demo
+              <span className="pulse-dot" />
+              GOLDEN-HOUR HOSPITAL COORDINATION · MUMBAI DEMO
             </div>
 
             <h1
@@ -229,8 +257,8 @@ export default function HomePage() {
                 lineHeight: 1.07,
                 letterSpacing: "-0.035em",
                 color: "#0f172a",
-                maxWidth: 780,
-                margin: "0 auto 20px",
+                maxWidth: 790,
+                margin: "0 auto 18px",
               }}
             >
               Every Second Matters.{" "}
@@ -242,7 +270,7 @@ export default function HomePage() {
                 fontSize: "1.05rem",
                 color: "#64748b",
                 maxWidth: 620,
-                margin: "0 auto 30px",
+                margin: "0 auto 28px",
                 lineHeight: 1.6,
               }}
             >
@@ -250,7 +278,7 @@ export default function HomePage() {
               Ready-to-Receive handshakes, and MonsoonShield routing — one intelligent platform.
             </p>
 
-            <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginBottom: 48 }}>
+            <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginBottom: 46 }}>
               <button type="button" onClick={handleLaunchDashboard} className="btn-dark">
                 Launch Dashboard <ArrowRight size={16} />
               </button>
@@ -260,7 +288,7 @@ export default function HomePage() {
             </div>
           </motion.div>
 
-          {/* macOS 3-Pane Workspace Preview Window (like InsightFlow AI) */}
+          {/* Interactive Animated 3-Pane Workspace Window */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -268,105 +296,153 @@ export default function HomePage() {
             style={{
               background: "#ffffff",
               border: "1px solid #e2e8f0",
-              borderRadius: 18,
-              boxShadow: "0 24px 60px -18px rgba(15, 23, 42, 0.12)",
+              borderRadius: 20,
+              boxShadow: "0 24px 60px -18px rgba(15, 23, 42, 0.14)",
               overflow: "hidden",
               textAlign: "left",
             }}
           >
-            {/* Window Top Bar */}
             <div
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
+                flexWrap: "wrap",
+                gap: 10,
                 padding: "12px 18px",
                 borderBottom: "1px solid #f1f5f9",
                 background: "#fafcff",
               }}
             >
-              <div style={{ display: "flex", gap: 6 }}>
-                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f56" }} />
-                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ffbd2e" }} />
-                <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#27c93f" }} />
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ff5f56" }} />
+                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#ffbd2e" }} />
+                  <span style={{ width: 10, height: 10, borderRadius: "50%", background: "#27c93f" }} />
+                </div>
+                <span style={{ fontSize: "0.78rem", fontFamily: "var(--font-mono)", color: "#64748b" }}>
+                  case_id: EMG-2026-101 · Kurla Cardiac
+                </span>
               </div>
-              <span style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "#94a3b8" }}>
-                case_id: EMG-2026-101 · Kurla Cardiac
-              </span>
-              <span style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600 }}>medisync360.in</span>
+
+              <button
+                type="button"
+                onClick={() => setAutoPlay((p) => !p)}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  padding: "4px 12px",
+                  borderRadius: 999,
+                  border: "1px solid #a7f3d0",
+                  background: "#ecfdf5",
+                  color: "#059669",
+                  fontSize: "0.76rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {autoPlay ? <Pause size={12} /> : <Play size={12} />}
+                {autoPlay ? "Live Simulation" : "Paused"}
+              </button>
             </div>
 
-            {/* 3-Pane Content */}
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "190px 1fr 220px",
-                minHeight: 280,
-              }}
-            >
+            <div style={{ display: "grid", gridTemplateColumns: "180px 1fr 240px", minHeight: 280 }}>
               {/* Left Sidebar */}
               <div style={{ padding: 16, borderRight: "1px solid #f1f5f9", background: "#fcfdff" }}>
                 <div style={{ fontSize: "0.68rem", fontWeight: 700, color: "#94a3b8", letterSpacing: "0.08em", marginBottom: 10 }}>
                   WORKSPACE
                 </div>
-                {[
-                  ["Live Dispatch", true],
-                  ["Hospital Network", false],
-                  ["MonsoonShield", false],
-                  ["ER Pre-Alerts", false],
-                ].map(([label, active]) => (
-                  <div
+                {["1. Emergency Call", "2. Readiness Match", "3. Handshake", "4. Route & Pre-Alert"].map((label, i) => (
+                  <button
                     key={label}
+                    type="button"
+                    onClick={() => {
+                      setAutoPlay(false);
+                      setActiveStage(i);
+                    }}
                     style={{
+                      width: "100%",
+                      textAlign: "left",
                       padding: "8px 10px",
                       borderRadius: 8,
-                      fontSize: "0.8rem",
+                      border: "none",
+                      cursor: "pointer",
+                      fontSize: "0.78rem",
                       fontWeight: 600,
                       marginBottom: 4,
-                      background: active ? "#f1f5f9" : "transparent",
-                      color: active ? "#0f172a" : "#64748b",
+                      background: activeStage === i ? "#eff6ff" : "transparent",
+                      color: activeStage === i ? "#2563eb" : "#64748b",
                     }}
                   >
                     {label}
-                  </div>
+                  </button>
                 ))}
               </div>
 
-              {/* Center Live Feed */}
-              <div style={{ padding: 20, borderRight: "1px solid #f1f5f9" }}>
+              {/* Center Live Feed + Animated Route */}
+              <div style={{ padding: 18, borderRight: "1px solid #f1f5f9" }}>
                 <div
                   style={{
-                    padding: "10px 14px",
+                    padding: "9px 12px",
                     borderRadius: 10,
                     border: "1px solid #e2e8f0",
-                    fontSize: "0.84rem",
+                    fontSize: "0.82rem",
                     fontWeight: 600,
-                    marginBottom: 16,
+                    marginBottom: 14,
                     display: "flex",
                     alignItems: "center",
                     gap: 10,
                   }}
                 >
                   <span className="badge badge-red">CRITICAL</span>
-                  <span>Cardiac emergency logged in Kurla West · Dispatching MH-02-AMB-101</span>
+                  <span>Cardiac emergency in Kurla West · Unit MH-02-AMB-101</span>
                 </div>
 
-                <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: "0.82rem" }}>
+                {/* Animated SVG Map */}
+                <div style={{ background: "#f8fafc", borderRadius: 12, padding: 10, border: "1px solid #e2e8f0", marginBottom: 12 }}>
+                  <svg viewBox="0 0 460 140" style={{ width: "100%", height: "auto", display: "block" }}>
+                    <path d="M0 35H460M0 95H460M85 0V140M230 0V140M375 0V140" stroke="#e2e8f0" strokeWidth="6" />
+                    <circle cx="230" cy="95" r="18" fill="rgba(245, 158, 11, 0.2)" stroke="#d97706" strokeWidth="1.5" strokeDasharray="3 3" />
+                    <text x="230" y="126" textAnchor="middle" fill="#b45309" fontSize="9" fontWeight="600">Flooded Zone Avoided</text>
+
+                    <path
+                      id="heroMiniRoute"
+                      d="M65 95 L85 95 L85 35 L375 35"
+                      fill="none"
+                      stroke="#2563eb"
+                      strokeWidth="4"
+                      className="animated-route"
+                    />
+                    <circle cx="230" cy="35" r="10" fill="#ef4444" />
+                    <text x="230" y="39" textAnchor="middle" fill="#fff" fontSize="10" fontWeight="800">✕</text>
+                    <circle cx="375" cy="35" r="13" fill="#059669" />
+                    <text x="375" y="40" textAnchor="middle" fill="#fff" fontSize="15" fontWeight="800">+</text>
+                    <text x="375" y="62" textAnchor="middle" fill="#059669" fontSize="9.5" fontWeight="700">Hospital B · READY</text>
+
+                    <circle r="7" fill="#2563eb" stroke="#ffffff" strokeWidth="2.5">
+                      <animateMotion dur="3.8s" repeatCount="indefinite">
+                        <mpath href="#heroMiniRoute" />
+                      </animateMotion>
+                    </circle>
+                  </svg>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: "0.8rem" }}>
                   {[
-                    ["Readiness Engine:", "Hospital A (2.5 km) excluded — ICU Unavailable."],
-                    ["Best Match:", "Hospital B (Sion Apex · 4.8 km) scored 96/100 (ICU + Cardiologist Ready)."],
-                    ["Handshake:", "Ready-to-Receive confirmed by Hospital B Desk in 3.4s."],
+                    ["Emergency Logged:", "STEMI Cardiac alert captured in Kurla West."],
+                    ["Readiness Match:", "Hospital B (Sion Apex) scored 96/100; Hospital A excluded (No ICU)."],
+                    ["Handshake Confirmed:", "Hospital B Desk accepted Ready-to-Receive in 3.4s."],
                     ["MonsoonShield:", "Flood-free corridor + Gemini ER pre-alert delivered."],
                   ].map(([title, desc], idx) => (
                     <motion.div
                       key={title}
-                      animate={{ opacity: idx <= activeStage ? 1 : 0.4 }}
-                      style={{ display: "flex", gap: 8, alignItems: "flex-start", color: "#334155" }}
+                      animate={{ opacity: idx <= activeStage ? 1 : 0.35, x: idx === activeStage ? 4 : 0 }}
+                      transition={{ duration: 0.25 }}
+                      style={{ display: "flex", gap: 7, alignItems: "center", color: "#334155" }}
                     >
-                      <CheckCircle2 size={15} color={idx <= activeStage ? "#059669" : "#cbd5e1"} style={{ marginTop: 2, flexShrink: 0 }} />
-                      <div>
-                        <b style={{ color: "#0f172a" }}>{title}</b> {desc}
-                      </div>
+                      <CheckCircle2 size={14} color={idx <= activeStage ? "#059669" : "#cbd5e1"} />
+                      <span><b style={{ color: "#0f172a" }}>{title}</b> {desc}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -375,13 +451,13 @@ export default function HomePage() {
               {/* Right Status */}
               <div style={{ padding: 16, background: "#fcfdff" }}>
                 <div style={{ fontSize: "0.68rem", fontWeight: 700, color: "#94a3b8", letterSpacing: "0.08em", marginBottom: 12 }}>
-                  COORDINATION STATUS
+                  LIVE TELEMETRY
                 </div>
                 {[
-                  ["Readiness Engine", "verified", "#059669"],
-                  ["Hospital B Desk", "ready", "#2563eb"],
-                  ["Backup Lock", "standby", "#d97706"],
-                  ["Pre-Alert AI", "sent", "#059669"],
+                  ["Readiness Engine", activeStage >= 1 ? "96 / 100" : "scanning", "#059669"],
+                  ["Hospital B Desk", activeStage >= 2 ? "accepted" : "pending", "#2563eb"],
+                  ["Backup Lock", activeStage >= 2 ? "standby" : "queued", "#d97706"],
+                  ["Pre-Alert AI", activeStage >= 3 ? "sent" : "waiting", "#059669"],
                 ].map(([k, v, c]) => (
                   <div
                     key={k}
@@ -389,7 +465,7 @@ export default function HomePage() {
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      padding: "8px 10px",
+                      padding: "9px 10px",
                       borderRadius: 8,
                       border: "1px solid #f1f5f9",
                       background: "#ffffff",
@@ -418,10 +494,18 @@ export default function HomePage() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 18 }}>
-            {FEATURES.map((f) => {
+            {FEATURES.map((f, idx) => {
               const Icon = f.icon;
               return (
-                <div key={f.title} className="card">
+                <motion.div
+                  key={f.title}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35, delay: idx * 0.05 }}
+                  whileHover={{ y: -4 }}
+                  className="card"
+                >
                   <div
                     style={{
                       width: 38,
@@ -437,30 +521,77 @@ export default function HomePage() {
                   </div>
                   <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
                   <p style={{ fontSize: "0.86rem", color: "#64748b" }}>{f.desc}</p>
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" style={{ padding: "72px 20px", background: "#f8fafc", borderTop: "1px solid #f1f5f9" }}>
+      {/* 4 Colorful Gradient Constellation Step Cards (matching screenshot 2) */}
+      <section id="how-it-works" style={{ padding: "76px 20px", background: "#f8fafc", borderTop: "1px solid #f1f5f9" }}>
         <div style={{ maxWidth: 1120, margin: "0 auto" }}>
           <div style={{ textAlign: "center", marginBottom: 42 }}>
-            <span className="badge badge-teal" style={{ marginBottom: 10 }}>WORKFLOW</span>
-            <h2 style={{ fontSize: "2rem", fontWeight: 800, letterSpacing: "-0.02em" }}>
-              Four Steps to Confirmed Readiness
+            <span className="badge badge-teal" style={{ marginBottom: 10 }}>UP AND RUNNING IN MINUTES</span>
+            <h2 style={{ fontSize: "2.1rem", fontWeight: 800, letterSpacing: "-0.025em" }}>
+              Four steps to smarter emergency routing
             </h2>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 18 }}>
-            {STEPS.map((s) => (
-              <div key={s.step} className="card">
-                <div style={{ fontSize: "0.75rem", fontWeight: 800, color: "#2563eb", marginBottom: 8 }}>{s.step}</div>
-                <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
-                <p style={{ fontSize: "0.85rem", color: "#64748b" }}>{s.desc}</p>
-              </div>
+            {STEPS.map((s, idx) => (
+              <motion.article
+                key={s.step}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: idx * 0.07 }}
+                whileHover={{ y: -6 }}
+                style={{
+                  position: "relative",
+                  borderRadius: 18,
+                  padding: "28px 22px",
+                  minHeight: 235,
+                  color: "#ffffff",
+                  background: s.gradient,
+                  overflow: "hidden",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "flex-end",
+                  boxShadow: "0 16px 36px -14px rgba(15, 23, 42, 0.28)",
+                }}
+              >
+                <svg
+                  style={{ position: "absolute", inset: 0, opacity: 0.26, pointerEvents: "none" }}
+                  viewBox="0 0 240 160"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="40" cy="36" r="2.5" fill="#fff" />
+                  <circle cx="110" cy="24" r="2" fill="#fff" />
+                  <circle cx="185" cy="48" r="2.5" fill="#fff" />
+                  <circle cx="80" cy="90" r="2" fill="#fff" />
+                  <circle cx="155" cy="100" r="2" fill="#fff" />
+                  <path d="M40 36L110 24L185 48M110 24L80 90L155 100L185 48" stroke="#fff" strokeWidth="1" />
+                </svg>
+                <span
+                  style={{
+                    position: "relative",
+                    alignSelf: "flex-start",
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    background: "rgba(255,255,255,0.18)",
+                    fontSize: "0.68rem",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    marginBottom: 12,
+                  }}
+                >
+                  {s.step}
+                </span>
+                <h3 style={{ position: "relative", fontSize: "1.15rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
+                <p style={{ position: "relative", fontSize: "0.84rem", color: "rgba(255,255,255,0.9)" }}>{s.desc}</p>
+              </motion.article>
             ))}
           </div>
         </div>
@@ -476,9 +607,9 @@ export default function HomePage() {
                 Real-time simulated readiness fetched directly from Neon PostgreSQL
               </p>
             </div>
-            <Link href="/login" className="btn-teal">
-              Open Role Workspace <ArrowRight size={15} />
-            </Link>
+            <button type="button" onClick={handleLaunchDashboard} className="btn-teal">
+              Launch Dashboard <ArrowRight size={15} />
+            </button>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
@@ -500,12 +631,144 @@ export default function HomePage() {
         </div>
       </section>
 
-      <footer id="about" style={{ padding: "36px 20px", background: "#f8fafc", borderTop: "1px solid #e2e8f0", textAlign: "center", color: "#64748b", fontSize: "0.82rem" }}>
-        <div style={{ fontWeight: 700, color: "#0f172a", marginBottom: 6 }}>
-          MediSync 360 · Team Rock&amp;Roll · Lokmanya Tilak College of Engineering · Singularity 2.0
+      {/* Categorized FAQ Accordion (matching screenshot 1 & 2) */}
+      <section id="faq" style={{ padding: "76px 20px", background: "#ffffff", borderTop: "1px solid #f1f5f9" }}>
+        <div style={{ maxWidth: 780, margin: "0 auto" }}>
+          <h2 style={{ textAlign: "center", fontSize: "2.1rem", fontWeight: 800, letterSpacing: "-0.025em", marginBottom: 8 }}>
+            Frequently Asked Questions
+          </h2>
+          <p style={{ textAlign: "center", color: "#64748b", fontSize: "0.95rem", marginBottom: 34 }}>
+            Everything you need to know about MediSync 360.
+          </p>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setOpenFaq(isOpen ? -1 : idx);
+                    }
+                  }}
+                  style={{
+                    background: "#ffffff",
+                    border: "1px solid #e2e8f0",
+                    borderRadius: 16,
+                    padding: "20px 24px",
+                    cursor: "pointer",
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
+                    <div>
+                      <div style={{ fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.08em", color: "#059669", marginBottom: 4 }}>
+                        {item.cat}
+                      </div>
+                      <div style={{ fontSize: "1rem", fontWeight: 700, color: "#0f172a" }}>{item.q}</div>
+                    </div>
+                    <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#64748b", whiteSpace: "nowrap" }}>
+                      {isOpen ? "Close ∧" : "Open ∨"}
+                    </span>
+                  </div>
+                  {isOpen && (
+                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid #f1f5f9", fontSize: "0.9rem", color: "#475569" }}>
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
-        <div>
-          Demonstration prototype using simulated Mumbai hospital &amp; traffic feeds. In a real emergency in Maharashtra, call 108.
+      </section>
+
+      {/* Clean Multi-Column Footer (matching screenshot 1) */}
+      <footer style={{ background: "#f8fafc", borderTop: "1px solid #e2e8f0", padding: "64px 20px 36px" }}>
+        <div
+          style={{
+            maxWidth: 1080,
+            margin: "0 auto 44px",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+            gap: 36,
+          }}
+        >
+          <div>
+            <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.05rem" }}>
+              <span
+                style={{
+                  width: 32,
+                  height: 32,
+                  borderRadius: 9,
+                  background: "#0f172a",
+                  color: "#ffffff",
+                  display: "grid",
+                  placeItems: "center",
+                }}
+              >
+                <HeartPulse size={17} />
+              </span>
+              <span>MediSync 360</span>
+            </Link>
+            <p style={{ marginTop: 12, fontSize: "0.85rem", color: "#64748b", maxWidth: 260 }}>
+              Emergency hospital coordination connecting ambulances, hospitals, and dispatchers for
+              faster golden-hour decisions.
+            </p>
+          </div>
+
+          <div>
+            <h5 style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", color: "#94a3b8", marginBottom: 14 }}>
+              PLATFORM
+            </h5>
+            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, fontSize: "0.88rem", color: "#475569" }}>
+              <li><a href="#features">Features</a></li>
+              <li><a href="#hospitals">Live Hospitals</a></li>
+              <li><a href="#how-it-works">Four Steps</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h5 style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", color: "#94a3b8", marginBottom: 14 }}>
+              OVERVIEW
+            </h5>
+            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, fontSize: "0.88rem", color: "#475569" }}>
+              <li><a href="#how-it-works">Coordination Flow</a></li>
+              <li><a href="#faq">FAQ</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h5 style={{ fontSize: "0.72rem", fontWeight: 700, letterSpacing: "0.08em", color: "#94a3b8", marginBottom: 14 }}>
+              ACCESS
+            </h5>
+            <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, fontSize: "0.88rem", color: "#475569" }}>
+              <li><Link href="/login">Log In</Link></li>
+              <li><Link href="/login">Create Account</Link></li>
+            </ul>
+          </div>
+        </div>
+
+        <div
+          style={{
+            maxWidth: 1080,
+            margin: "0 auto",
+            paddingTop: 24,
+            borderTop: "1px solid #e2e8f0",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            gap: 12,
+            fontSize: "0.8rem",
+            color: "#64748b",
+          }}
+        >
+          <span>© 2026 MediSync 360 · Team Rock&amp;Roll · Lokmanya Tilak College of Engineering · Singularity 2.0</span>
+          <span>Prototype only. In a real emergency in Maharashtra, call 108.</span>
         </div>
       </footer>
     </div>
