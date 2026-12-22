@@ -14,14 +14,21 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "MediSync 360 | Emergency Hospital Coordination",
+  title: "MediSync 360 | Intelligent Emergency Hospital Coordination",
   description:
-    "Don't just find the nearest hospital. Find the one ready to save a life. Real-time readiness scoring, Ready-to-Receive Handshake, and monsoon-aware routing.",
+    "Don't just find the nearest hospital. Find the hospital ready to save a life. Golden-hour ambulance routing, Ready-to-Receive Handshake, and MonsoonShield.",
 };
 
 export default function Layout({ children }) {
   return (
     <html lang="en" className={`${jakarta.variable} ${mono.variable}`}>
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          crossOrigin=""
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

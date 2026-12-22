@@ -1,579 +1,444 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  Activity,
+  Ambulance,
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  CloudRain,
+  HeartPulse,
+  ShieldCheck,
+  Sparkles,
+  Timer,
+  WifiOff,
+} from "lucide-react";
+import { apiFetch } from "../lib/api";
 
-const walkthroughSteps = [
+const DEMO_HOSPITAL_CARDS = [
   {
-    id: 0,
-    tab: "1. Emergency Call",
-    stepTitle: "Log incident location, severity & clinical need",
-    rows: [
-      { label: "Incident Type", value: "Acute Chest Pain (STEMI)", tone: "warn" },
-      { label: "Pickup Zone", value: "Andheri East, Mumbai", tone: "" },
-      { label: "Priority Level", value: "Critical · Golden Hour", tone: "warn" },
-      { label: "Assigned Unit", value: "MH-02-AMB-108", tone: "good" },
-    ],
+    name: "Kurla Care & Trauma Centre (Hospital A)",
+    area: "Kurla · 2.5 km",
+    icu: 0,
+    spec: "Cardiologist: Available",
+    score: "Unfit (No ICU)",
+    tone: "red",
   },
   {
-    id: 1,
-    tab: "2. Hospital Match",
-    stepTitle: "Rank hospitals by readiness confidence, not just distance",
-    rows: [
-      { label: "Hospital A · 2.1 km", value: "Cath Lab Busy · 38% Match", tone: "warn" },
-      { label: "Hospital B · 4.0 km", value: "Ready · 96% Confidence", tone: "good" },
-      { label: "Hospital C · 5.8 km", value: "Standby Backup · 89%", tone: "" },
-      { label: "Data Freshness", value: "Verified 42s ago", tone: "good" },
-    ],
+    name: "Sion Apex Heart & Critical Care (Hospital B)",
+    area: "Sion · 4.8 km",
+    icu: 5,
+    spec: "Cardiologist: Available",
+    score: "96 / 100 · Ready",
+    tone: "teal",
   },
   {
-    id: 2,
-    tab: "3. Handshake",
-    stepTitle: "Hospital confirms bed, specialist & equipment before routing",
-    rows: [
-      { label: "Handshake Request", value: "Sent to Hospital B Desk", tone: "" },
-      { label: "Hospital Response", value: "Accepted · Bed + Cardiologist", tone: "good" },
-      { label: "Backup Failover", value: "Hospital C Locked on Standby", tone: "good" },
-      { label: "Handshake Latency", value: "3.4 Seconds", tone: "good" },
-    ],
-  },
-  {
-    id: 3,
-    tab: "4. Route & Pre-Alert",
-    stepTitle: "Monsoon-aware corridor & ER pre-alert delivered ahead of arrival",
-    rows: [
-      { label: "Selected Corridor", value: "WEH Flyover (Flood-Free)", tone: "good" },
-      { label: "Avoided Hazard", value: "Saki Naka Waterlogging", tone: "warn" },
-      { label: "Pre-Alert Status", value: "Cath Lab Team Notified", tone: "good" },
-      { label: "Estimated Arrival", value: "8 mins · Ready Bay #2", tone: "good" },
-    ],
+    name: "Ghatkopar Metro General (Hospital C)",
+    area: "Ghatkopar · 6.9 km",
+    icu: 3,
+    spec: "Cardiologist: Unavailable",
+    score: "Unfit (No Specialist)",
+    tone: "amber",
   },
 ];
 
-const telemetryTabs = [
+const FEATURES = [
   {
-    name: "Readiness & Matching",
-    endpoint: "api.medisync360.in/v1/hospitals/readiness-score",
-    summary: "Evaluated 12 nearby Mumbai hospitals across ICU beds, specialists & feed freshness",
-    logs: [
-      ["[09:41:02]", "Ingesting incident: STEMI_CRITICAL at Andheri East (19.1136° N, 72.8697° E)"],
-      ["[09:41:03]", "Filtering 12 facilities -> Hospital A excluded (Cardiologist unavailable)"],
-      ["[09:41:04]", "Scoring Hospital B -> ICU Beds: 3 | Cath Lab: Open | Freshness: 42s -> 96/100"],
-      ["[09:41:05]", "Match complete. Primary: Hospital B (4.0 km) | Backup: Hospital C (5.8 km)"],
-    ],
-  },
-  {
-    name: "Ready-to-Receive Handshake",
-    endpoint: "api.medisync360.in/v1/dispatch/handshake",
-    summary: "Two-way hospital desk confirmation before ambulance commits to destination",
-    logs: [
-      ["[09:41:06]", "Dispatching Ready-to-Receive token #HS-8841 to Hospital B Emergency Desk"],
-      ["[09:41:08]", "Hospital B Desk ACK -> Reserved Trauma Bay #2 + Dr. Mehta on standby"],
-      ["[09:41:09]", "Locking Hospital C as automatic failover if capacity changes en route"],
-      ["[09:41:09]", "Handshake verified in 3.4s. Ambulance MH-02-AMB-108 cleared to proceed."],
-    ],
-  },
-  {
-    name: "Monsoon-Aware Routing",
-    endpoint: "api.medisync360.in/v1/routing/monsoon-corridor",
-    summary: "Real-time flood hazard avoidance & green-corridor ETA calculation",
-    logs: [
-      ["[09:41:10]", "Checking BMC flood sensors & traffic telemetry along 3 candidate routes"],
-      ["[09:41:11]", "Hazard detected: Saki Naka Junction (+18 min delay, waterlogging > 1.2 ft)"],
-      ["[09:41:12]", "Rerouting via Western Express Highway -> Optimal ETA: 8 mins 15 secs"],
-      ["[09:41:12]", "Turn-by-turn corridor pushed to Ambulance Crew tablet."],
-    ],
-  },
-  {
-    name: "Offline & Backup Fallback",
-    endpoint: "api.medisync360.in/v1/resilience/offline-sync",
-    summary: "Automatic backup hospital promotion & cached route persistence on network drops",
-    logs: [
-      ["[09:41:14]", "Snapshotting patient vitals, handshake ID & offline map tiles to crew device"],
-      ["[09:41:15]", "Pre-alert SMS + telemetry packet queued with offline retry guarantee"],
-      ["[09:41:16]", "Backup Hospital C pre-warmed with anonymized case summary"],
-      ["[09:41:16]", "Failover readiness: 100% | Zero single-point-of-failure."],
-    ],
-  },
-];
-
-const capabilities = [
-  {
-    icon: "🤝",
-    bg: "#ecfdf5",
-    color: "#059669",
+    icon: ShieldCheck,
+    color: "#16C7A3",
     title: "Ready-to-Receive Handshake",
-    desc: "The receiving hospital explicitly confirms bed and specialist readiness before the ambulance commits.",
+    desc: "Hospital administrators explicitly accept or reject incoming emergencies before the ambulance commits.",
   },
   {
-    icon: "📊",
-    bg: "#eff6ff",
-    color: "#2563eb",
-    title: "Readiness Confidence Score",
-    desc: "Ranks hospitals by live ICU beds, specialist availability, equipment status, and data freshness.",
+    icon: Activity,
+    color: "#38BDF8",
+    title: "Smart Readiness Engine",
+    desc: "Deterministic weighted scoring across specialists (25%), ICU beds (25%), ER beds, equipment, and freshness.",
   },
   {
-    icon: "🔁",
-    bg: "#f5f3ff",
-    color: "#7c3aed",
-    title: "Automatic Backup Hospital",
-    desc: "Locks a verified secondary facility and recalculates routes instantly if primary status shifts.",
+    icon: CloudRain,
+    color: "#F59E0B",
+    title: "MonsoonShield Routing",
+    desc: "OSRM-powered Mumbai corridors engineered to avoid simulated waterlogging hotspots and road closures.",
   },
   {
-    icon: "🌧️",
-    bg: "#ecfeff",
-    color: "#0891b2",
-    title: "Monsoon-Aware Routing",
-    desc: "Steers ambulances around Mumbai waterlogging hotspots and flooded junctions during heavy rains.",
+    icon: Sparkles,
+    color: "#A78BFA",
+    title: "Gemini ER Pre-Alerts",
+    desc: "Generates structured, minimum-necessary clinical handover summaries for receiving ER teams.",
   },
   {
-    icon: "🔔",
-    bg: "#fff7ed",
-    color: "#ea580c",
-    title: "Hospital Pre-Alert",
-    desc: "ER and cath-lab teams receive patient vitals and ETA ahead of arrival to eliminate handover delays.",
+    icon: Building2,
+    color: "#16C7A3",
+    title: "Dynamic Backup Hospital",
+    desc: "If a primary hospital rejects or loses capacity, the next best facility is immediately proposed.",
   },
   {
-    icon: "📶",
-    bg: "#fef2f2",
-    color: "#dc2626",
-    title: "Offline Fallback Mode",
-    desc: "Caches critical case packets, destination details, and route guidance when cellular coverage drops.",
-  },
-  {
-    icon: "🚑",
-    bg: "#f0fdf4",
-    color: "#16a34a",
-    title: "3 Role-Based Views",
-    desc: "Tailored interfaces for Ambulance Crews, Hospital Desks, and Central Dispatchers in one workspace.",
-  },
-  {
-    icon: "🗺️",
-    bg: "#eef2ff",
-    color: "#4f46e5",
-    title: "Simulated Mumbai Feed",
-    desc: "Built for Singularity 2.0 with realistic simulated hospital capacity and incident telemetry.",
+    icon: WifiOff,
+    color: "#EF4444",
+    title: "Freshness & Offline Guard",
+    desc: "Tracks data staleness (Verified / Stale / Unverified) and caches critical routes during network drops.",
   },
 ];
 
-const stepsData = [
+const STEPS = [
   {
-    cls: "s1",
-    num: "STEP 01",
-    title: "Log emergency call",
-    desc: "Dispatcher captures pickup location, clinical urgency, and required specialty in seconds.",
+    step: "01",
+    title: "Log Emergency in Seconds",
+    desc: "Dispatcher captures location (GPS/manual), category, and severity while dispatching the nearest available ambulance.",
   },
   {
-    cls: "s2",
-    num: "STEP 02",
-    title: "Score hospital readiness",
-    desc: "Engine ranks nearby hospitals by live bed, equipment, and specialist readiness confidence.",
+    step: "02",
+    title: "Deterministic Readiness Match",
+    desc: "Mandatory specialist, ICU, and equipment checks filter out unfit nearby hospitals like Hospital A.",
   },
   {
-    cls: "s3",
-    num: "STEP 03",
-    title: "Confirm handshake & backup",
-    desc: "Target hospital accepts the patient while a backup facility is locked on standby.",
+    step: "03",
+    title: "Two-Way Hospital Handshake",
+    desc: "Hospital B confirms 'HOSPITAL READY TO RECEIVE' while Hospital D is locked as an automatic backup.",
   },
   {
-    cls: "s4",
-    num: "STEP 04",
-    title: "Route & pre-alert ER",
-    desc: "Crew receives a flood-free route while the hospital team prepares before arrival.",
+    step: "04",
+    title: "MonsoonShield Route & Pre-Alert",
+    desc: "Ambulance follows a flood-safe OSRM corridor while Gemini sends a structured ER pre-alert.",
   },
 ];
 
-const faqs = [
-  {
-    cat: "DATA & SIMULATION",
-    q: "Is the hospital availability data live?",
-    a: "No. This prototype uses a simulated Mumbai hospital availability feed built for demonstration at Singularity 2.0.",
-  },
-  {
-    cat: "HOSPITAL MATCHING",
-    q: "Why not just route to the nearest hospital?",
-    a: "The nearest hospital often lacks the required ICU bed, cath lab, or on-duty specialist—leading to dangerous secondary transfers. MediSync 360 ranks by actual readiness.",
-  },
-  {
-    cat: "FAILOVER & BACKUP",
-    q: "What happens if the chosen hospital declines or loses capacity?",
-    a: "MediSync 360 automatically promotes the pre-locked backup hospital and recalculates the ambulance route without losing golden-hour time.",
-  },
-  {
-    cat: "CLINICAL SUPPORT",
-    q: "Does MediSync 360 replace medical judgement?",
-    a: "No. It is a decision-support and coordination tool for ambulance crews, hospital desks, and dispatchers, who always make the final clinical call.",
-  },
-];
-
-export default function Home() {
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const [telemetryTab, setTelemetryTab] = useState(0);
-  const [openFaq, setOpenFaq] = useState(0);
-  const [showRoleModal, setShowRoleModal] = useState(false);
-  const [activeRole, setActiveRole] = useState(null);
+export default function HomePage() {
+  const [liveHospitals, setLiveHospitals] = useState([]);
+  const [activePulse, setActivePulse] = useState(0);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(() => {
-      setStep((prev) => (prev + 1) % walkthroughSteps.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, [playing]);
+    apiFetch("/api/hospitals")
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setLiveHospitals(data.slice(0, 3));
+      })
+      .catch(() => {});
 
-  const currentStep = walkthroughSteps[step];
-  const currentTelemetry = telemetryTabs[telemetryTab];
+    const iv = setInterval(() => setActivePulse((p) => (p + 1) % 3), 2400);
+    return () => clearInterval(iv);
+  }, []);
 
   return (
-    <>
-      {/* Floating Navbar */}
-      <div className="nav-wrap">
-        <nav className="navbar">
-          <a href="#" className="brand">
-            <span className="brand-icon" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
+    <div style={{ background: "#080D18", color: "#F8FAFC", minHeight: "100vh" }}>
+      {/* Navbar */}
+      <header
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 40,
+          background: "rgba(8, 13, 24, 0.86)",
+          backdropFilter: "blur(14px)",
+          borderBottom: "1px solid rgba(148, 163, 184, 0.14)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1220,
+            margin: "0 auto",
+            padding: "14px 20px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 16,
+          }}
+        >
+          <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, fontWeight: 800, fontSize: "1.1rem" }}>
+            <span
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: "linear-gradient(135deg, #16C7A3, #38BDF8)",
+                color: "#06131A",
+                display: "grid",
+                placeItems: "center",
+              }}
+            >
+              <HeartPulse size={20} />
             </span>
-            <span>MediSync 360</span>
-          </a>
+            <span>
+              MediSync <span style={{ color: "#16C7A3" }}>360</span>
+            </span>
+          </Link>
 
-          <div className="nav-links">
-            <a href="#walkthrough">Walkthrough</a>
-            <a href="#telemetry">Engine</a>
-            <a href="#capabilities">Capabilities</a>
-            <a href="#steps">How It Works</a>
-            <a href="#faq">FAQ</a>
-          </div>
+          <nav style={{ display: "flex", gap: 26, fontSize: "0.9rem", color: "#94A3B8", fontWeight: 500 }} className="hide-mobile">
+            <a href="#top">Home</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#features">Features</a>
+            <a href="#hospitals">Hospitals</a>
+            <a href="#about">About</a>
+          </nav>
 
-          <div className="nav-actions">
-            <button className="nav-login" onClick={() => setShowRoleModal(true)}>
-              {activeRole ? activeRole : "Log in"}
-            </button>
-            <a href="#walkthrough" className="btn-primary" onClick={() => setPlaying(true)}>
-              Get Started
-            </a>
-          </div>
-        </nav>
-      </div>
-
-      {/* Hero Section */}
-      <header className="hero-section">
-        <div className="hero-inner">
-          <div className="hero-badge">
-            <span className="hero-badge-dot" />
-            LIVE EMERGENCY COORDINATION · MUMBAI PROTOTYPE
-          </div>
-
-          <h1 className="hero-title">
-            Don’t just find the nearest hospital.{" "}
-            <span className="accent">Find the one ready to save a life.</span>
-          </h1>
-
-          <p className="hero-subtitle">
-            Zero guesswork for <span className="accent">critical golden-hour routing</span>
-          </p>
-          <p className="hero-desc">
-            MediSync 360 connects ambulances, hospitals, and dispatchers with readiness confidence
-            scoring, a Ready-to-Receive Handshake, and monsoon-aware routing — all in one unified workspace.
-          </p>
-
-          <div className="hero-ctas">
-            <a href="#walkthrough" className="btn-primary" onClick={() => setPlaying(true)}>
-              Get Started ↗
-            </a>
-            <a href="#telemetry" className="btn-secondary">
-              ▷ View Engine Telemetry
-            </a>
-          </div>
-
-          <div className="hero-metrics">
-            <div>
-              <div className="metric-val">3 Roles</div>
-              <div className="metric-label">Unified Workspace</div>
-            </div>
-            <div>
-              <div className="metric-val">&lt; 5s</div>
-              <div className="metric-label">Hospital Matching</div>
-            </div>
-            <div>
-              <div className="metric-val">1 Handshake</div>
-              <div className="metric-label">Before Routing</div>
-            </div>
-            <div>
-              <div className="metric-val">100%</div>
-              <div className="metric-label">Backup Coverage</div>
-            </div>
-          </div>
-
-          {/* Interactive Live Walkthrough Card */}
-          <div id="walkthrough" className="walkthrough-frame">
-            <div className="walkthrough-card">
-              <div className="walkthrough-header">
-                <div className="walkthrough-left">
-                  <div className="mac-dots" aria-hidden="true">
-                    <span style={{ background: "#ff5f56" }} />
-                    <span style={{ background: "#ffbd2e" }} />
-                    <span style={{ background: "#27c93f" }} />
-                  </div>
-                  <span className="walkthrough-title">MediSync 360 — Live Walkthrough</span>
-                  <button
-                    className={`play-pill ${playing ? "playing" : ""}`}
-                    onClick={() => setPlaying((p) => !p)}
-                  >
-                    {playing ? "❚❚ Pause Demo" : "▷ Play Demo"}
-                  </button>
-                </div>
-
-                <div className="walkthrough-tabs">
-                  {walkthroughSteps.map((s, i) => (
-                    <button
-                      key={s.id}
-                      className={`walkthrough-tab ${i === step ? "active" : ""}`}
-                      onClick={() => {
-                        setPlaying(false);
-                        setStep(i);
-                      }}
-                    >
-                      {s.tab}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="walkthrough-body">
-                <div className="walkthrough-bar">
-                  <div className="walkthrough-step-desc">
-                    <strong>Step {step + 1}:</strong> {currentStep.stepTitle}
-                  </div>
-                  <div className="progress-dots" aria-hidden="true">
-                    {walkthroughSteps.map((s, i) => (
-                      <span key={s.id} className={i === step ? "active" : ""} />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="walkthrough-grid">
-                  <div className="walkthrough-data">
-                    {currentStep.rows.map((r) => (
-                      <div className="kv-row" key={r.label}>
-                        <span>{r.label}</span>
-                        <strong className={r.tone}>{r.value}</strong>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="walkthrough-map">
-                    <svg viewBox="0 0 420 260" role="img" aria-label="Live ambulance route to ready hospital">
-                      <rect width="420" height="260" rx="12" fill="#0b1220" />
-                      <path
-                        d="M0 60H420M0 140H420M0 215H420M85 0V260M210 0V260M335 0V260"
-                        stroke="#1e293b"
-                        strokeWidth="8"
-                      />
-                      <path
-                        id="ambRoute"
-                        d="M85 215V140H210V60H335"
-                        fill="none"
-                        stroke="#2563eb"
-                        strokeWidth="5"
-                        strokeDasharray="10 7"
-                      />
-                      {/* Flooded / Busy Hospital A */}
-                      <circle cx="210" cy="215" r="14" fill="#ef4444" opacity="0.9" />
-                      <text x="210" y="220" textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700">
-                        ✕
-                      </text>
-                      <text x="210" y="244" textAnchor="middle" fill="#94a3b8" fontSize="10">
-                        Hospital A (Unavailable)
-                      </text>
-
-                      {/* Ready Hospital B */}
-                      <circle cx="335" cy="60" r="20" fill="#10b981" />
-                      <text x="335" y="67" textAnchor="middle" fill="#06292a" fontSize="22" fontWeight="800">
-                        +
-                      </text>
-                      <text x="335" y="96" textAnchor="middle" fill="#34d399" fontSize="11" fontWeight="600">
-                        Hospital B · Ready
-                      </text>
-
-                      {/* Animated Ambulance */}
-                      <circle r="10" fill="#ffffff" stroke="#38bdf8" strokeWidth="3">
-                        <animateMotion dur="4.5s" repeatCount="indefinite">
-                          <mpath href="#ambRoute" />
-                        </animateMotion>
-                      </circle>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Link href="/login" className="btn-outline btn-sm">
+              Login
+            </Link>
+            <Link href="/dashboard/dispatcher" className="btn-teal btn-sm">
+              Get Started <ArrowRight size={15} />
+            </Link>
           </div>
         </div>
       </header>
 
-      {/* Dark Telemetry Showcase */}
-      <section id="telemetry" className="dark-section">
-        <div className="container">
-          <div className="eyebrow-green">Add certainty to every golden-hour decision</div>
-          <h2 className="section-heading-dark">Your Emergency Coordination Engine</h2>
-
-          <div className="dark-tabs">
-            {telemetryTabs.map((t, i) => (
-              <button
-                key={t.name}
-                className={`dark-tab ${i === telemetryTab ? "active" : ""}`}
-                onClick={() => setTelemetryTab(i)}
-              >
-                {t.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="telemetry-card">
-            <div className="telemetry-title">Pipeline Execution Telemetry</div>
-            <div className="telemetry-meta">
-              Active Endpoint:{" "}
-              <span className="telemetry-endpoint">{currentTelemetry.endpoint}</span>
+      {/* Hero Section */}
+      <section
+        id="top"
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          padding: "72px 20px 84px",
+          background:
+            "radial-gradient(circle at 18% 20%, rgba(22, 199, 163, 0.14), transparent 42%), radial-gradient(circle at 82% 28%, rgba(56, 189, 248, 0.14), transparent 42%)",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 1220,
+            margin: "0 auto",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+            gap: 44,
+            alignItems: "center",
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="badge badge-teal" style={{ marginBottom: 18 }}>
+              <span className="pulse-dot" /> GOLDEN-HOUR HOSPITAL COORDINATION · MUMBAI DEMO
             </div>
-            <div className="telemetry-meta">Step Summary: {currentTelemetry.summary}</div>
 
-            <div className="logs-label">Logs / Output Window</div>
-            <div className="logs-window">
-              {currentTelemetry.logs.map(([time, msg], idx) => (
-                <div key={idx}>
-                  <span className="log-time">{time}</span> {msg}
+            <h1
+              style={{
+                fontSize: "clamp(2.2rem, 4.4vw, 3.6rem)",
+                fontWeight: 800,
+                lineHeight: 1.08,
+                letterSpacing: "-0.03em",
+                marginBottom: 18,
+              }}
+            >
+              Every Second Matters.{" "}
+              <span
+                style={{
+                  background: "linear-gradient(90deg, #16C7A3, #38BDF8)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
+              >
+                Every Hospital Must Be Ready.
+              </span>
+            </h1>
+
+            <p style={{ color: "#94A3B8", fontSize: "1.06rem", maxWidth: 560, marginBottom: 28 }}>
+              Intelligent ambulance routing and real-time hospital coordination for faster, smarter
+              emergency response. Don&apos;t just find the nearest hospital — find the one ready to save a life.
+            </p>
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 34 }}>
+              <Link href="/dashboard/dispatcher" className="btn-teal">
+                Start Emergency Coordination <ArrowRight size={17} />
+              </Link>
+              <Link href="/login" className="btn-outline">
+                Explore Live Dashboard
+              </Link>
+            </div>
+
+            {/* Demo Stats */}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(3, 1fr)",
+                gap: 14,
+                paddingTop: 20,
+                borderTop: "1px solid rgba(148, 163, 184, 0.14)",
+              }}
+            >
+              {[
+                ["8 Hospitals", "Simulated Mumbai Feed"],
+                ["< 5 sec", "Readiness & Handshake"],
+                ["100% Failover", "Dynamic Backup Lock"],
+              ].map(([val, lbl]) => (
+                <div key={lbl}>
+                  <div style={{ fontSize: "1.35rem", fontWeight: 800, color: "#16C7A3" }}>{val}</div>
+                  <div style={{ fontSize: "0.76rem", color: "#94A3B8" }}>{lbl}</div>
                 </div>
               ))}
             </div>
-          </div>
+          </motion.div>
 
-          <div className="dark-cards-3">
-            <div className="glow-card emerald">
-              <div className="glow-stat">&lt; 5 Seconds</div>
-              <h4>Instant Readiness Scoring</h4>
-              <p>
-                Automated scoring across ICU beds, specialist rosters, and feed freshness before
-                dispatch commits.
-              </p>
-            </div>
-            <div className="glow-card indigo">
-              <div className="glow-stat">3 Roles</div>
-              <h4>Unified Dispatch Pipeline</h4>
-              <p>
-                Ambulance Crew, Hospital Desk, and Central Dispatcher stay synchronized on every
-                active case.
-              </p>
-            </div>
-            <div className="glow-card purple">
-              <div className="glow-stat">100%</div>
-              <h4>Handshake &amp; Backup Guarantee</h4>
-              <p>
-                Every dispatch locks a confirmed primary hospital plus an automatic failover backup
-                facility.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Capabilities Grid */}
-      <section id="capabilities" className="light-section">
-        <div className="container">
-          <div className="eyebrow-teal">BUILT FOR THE MINUTES THAT MATTER</div>
-          <h2 className="section-heading">Everything needed for golden-hour coordination</h2>
-          <p className="section-sub">
-            Replace blind nearest-hospital routing with verified readiness, two-way handshakes, and
-            flood-aware navigation.
-          </p>
-
-          <div className="cap-grid">
-            {capabilities.map((c) => (
-              <div className="cap-cell" key={c.title}>
-                <div className="cap-icon" style={{ background: c.bg, color: c.color }}>
-                  {c.icon}
-                </div>
-                <h3>{c.title}</h3>
-                <p>{c.desc}</p>
+          {/* Animated Ambulance & Readiness Radar Visual */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.1 }}
+            className="card"
+            style={{
+              background: "linear-gradient(160deg, #111827, #0B1120)",
+              border: "1px solid rgba(56, 189, 248, 0.25)",
+              boxShadow: "0 24px 70px rgba(0, 0, 0, 0.55)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: "0.9rem" }}>
+                <Ambulance size={18} color="#38BDF8" /> Live Kurla Cardiac Simulation
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <span className="badge badge-teal">Demo Data</span>
+            </div>
 
-      {/* 4 Steps Gradient Cards */}
-      <section id="steps" className="steps-section">
-        <div className="container">
-          <div className="eyebrow-teal">UP AND RUNNING IN MINUTES</div>
-          <h2 className="section-heading">Four steps to the right hospital</h2>
-          <p className="section-sub">
-            No complex setup. Log the emergency and move from raw dispatch to a confirmed hospital
-            handover.
-          </p>
+            {/* Animated SVG Map */}
+            <div style={{ background: "#080D18", borderRadius: 12, padding: 12, border: "1px solid rgba(148,163,184,0.12)", marginBottom: 16 }}>
+              <svg viewBox="0 0 460 220" style={{ width: "100%", height: "auto", display: "block" }}>
+                <defs>
+                  <radialGradient id="radarGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="#16C7A3" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="#16C7A3" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                {/* Grid streets */}
+                <path d="M0 55H460M0 115H460M0 175H460M95 0V220M230 0V220M365 0V220" stroke="#1E293B" strokeWidth="7" />
 
-          <div className="steps-grid">
-            {stepsData.map((s) => (
-              <article className={`step-card ${s.cls}`} key={s.num}>
-                <svg
-                  className="step-pattern"
-                  viewBox="0 0 240 160"
+                {/* Flooded road hazard */}
+                <circle cx="230" cy="115" r="26" fill="rgba(245, 158, 11, 0.16)" stroke="#F59E0B" strokeWidth="1.5" strokeDasharray="4 4" />
+                <text x="230" y="152" textAnchor="middle" fill="#FBBF24" fontSize="9.5" fontWeight="600">
+                  🌧️ Flooded Zone Avoided
+                </text>
+
+                {/* MonsoonShield Route */}
+                <path
+                  id="heroRoute"
+                  d="M75 175 L95 175 L95 55 L365 55"
                   fill="none"
-                  aria-hidden="true"
-                >
-                  <circle cx="40" cy="36" r="2.5" fill="#fff" />
-                  <circle cx="110" cy="24" r="2" fill="#fff" />
-                  <circle cx="185" cy="48" r="2.5" fill="#fff" />
-                  <circle cx="80" cy="90" r="2" fill="#fff" />
-                  <circle cx="155" cy="100" r="2" fill="#fff" />
-                  <path
-                    d="M40 36L110 24L185 48M110 24L80 90L155 100L185 48"
-                    stroke="#fff"
-                    strokeWidth="1"
-                  />
-                </svg>
-                <span className="step-pill">{s.num}</span>
-                <h3>{s.title}</h3>
-                <p>{s.desc}</p>
-              </article>
+                  stroke="#16C7A3"
+                  strokeWidth="4.5"
+                  className="animated-route"
+                />
+
+                {/* Hospital A (Nearest but No ICU) */}
+                <circle cx="230" cy="175" r="14" fill="#EF4444" opacity="0.9" />
+                <text x="230" y="179" textAnchor="middle" fill="#fff" fontSize="12" fontWeight="800">✕</text>
+                <text x="230" y="202" textAnchor="middle" fill="#FCA5A5" fontSize="9.5">Hospital A · No ICU</text>
+
+                {/* Hospital B (Ready) */}
+                <circle cx="365" cy="55" r="38" fill="url(#radarGlow)" />
+                <circle cx="365" cy="55" r="17" fill="#16C7A3" />
+                <text x="365" y="61" textAnchor="middle" fill="#041218" fontSize="19" fontWeight="800">+</text>
+                <text x="365" y="86" textAnchor="middle" fill="#34D399" fontSize="10" fontWeight="700">
+                  Hospital B · READY (96%)
+                </text>
+
+                {/* Animated Ambulance Marker */}
+                <circle r="9" fill="#38BDF8" stroke="#FFFFFF" strokeWidth="2.5">
+                  <animateMotion dur="4.2s" repeatCount="indefinite">
+                    <mpath href="#heroRoute" />
+                  </animateMotion>
+                </circle>
+              </svg>
+            </div>
+
+            {/* Live Readiness Mini-Cards */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {(liveHospitals.length > 0 ? liveHospitals : DEMO_HOSPITAL_CARDS).map((h, idx) => {
+                const isLive = !!h.resources;
+                const icu = isLive ? h.resources.available_icu_beds : h.icu;
+                const badgeClass =
+                  icu > 0 && (isLive ? h.specialists?.cardiologist : h.tone === "teal")
+                    ? "badge-teal"
+                    : icu === 0
+                    ? "badge-red"
+                    : "badge-amber";
+                return (
+                  <motion.div
+                    key={h.name}
+                    animate={{ borderColor: activePulse === idx ? "rgba(22,199,163,0.45)" : "rgba(148,163,184,0.12)" }}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "10px 12px",
+                      borderRadius: 10,
+                      background: "#080D18",
+                      border: "1px solid rgba(148,163,184,0.12)",
+                      fontSize: "0.82rem",
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 700 }}>{h.name}</div>
+                      <div style={{ color: "#94A3B8", fontSize: "0.75rem" }}>
+                        {h.area} · ICU Free: {icu}
+                      </div>
+                    </div>
+                    <span className={`badge ${badgeClass}`}>
+                      {isLive ? h.confidence_label : h.score}
+                    </span>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" style={{ padding: "72px 20px", background: "#0B1120", borderTop: "1px solid rgba(148,163,184,0.1)" }}>
+        <div style={{ maxWidth: 1220, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 42 }}>
+            <span className="badge badge-blue" style={{ marginBottom: 10 }}>WORKFLOW</span>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800 }}>Four Steps to Confirmed Readiness</h2>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 18 }}>
+            {STEPS.map((s) => (
+              <motion.div
+                key={s.step}
+                whileHover={{ y: -4 }}
+                className="card"
+                style={{ background: "#111827" }}
+              >
+                <div style={{ fontSize: "0.78rem", fontWeight: 800, color: "#16C7A3", marginBottom: 8 }}>
+                  STEP {s.step}
+                </div>
+                <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
+                <p style={{ fontSize: "0.86rem", color: "#94A3B8" }}>{s.desc}</p>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ Accordion */}
-      <section id="faq" className="faq-section">
-        <div className="container">
-          <div className="eyebrow-teal">QUESTIONS &amp; ANSWERS</div>
-          <h2 className="section-heading">Frequently asked questions</h2>
-          <p className="section-sub">
-            Clear answers about how the MediSync 360 prototype works and what it simulates.
-          </p>
+      {/* Features */}
+      <section id="features" style={{ padding: "76px 20px" }}>
+        <div style={{ maxWidth: 1220, margin: "0 auto" }}>
+          <div style={{ textAlign: "center", marginBottom: 42 }}>
+            <span className="badge badge-teal" style={{ marginBottom: 10 }}>CORE INNOVATIONS</span>
+            <h2 style={{ fontSize: "2rem", fontWeight: 800 }}>Built for Golden-Hour Coordination</h2>
+          </div>
 
-          <div className="faq-list">
-            {faqs.map((item, idx) => {
-              const isOpen = openFaq === idx;
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 18 }}>
+            {FEATURES.map((f) => {
+              const Icon = f.icon;
               return (
-                <div
-                  key={item.q}
-                  className="faq-item"
-                  onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setOpenFaq(isOpen ? -1 : idx);
-                    }
-                  }}
-                >
-                  <div className="faq-top">
-                    <div>
-                      <div className="faq-cat">{item.cat}</div>
-                      <div className="faq-q">{item.q}</div>
-                    </div>
-                    <div className="faq-toggle">{isOpen ? "Close ∧" : "Open ∨"}</div>
+                <div key={f.title} className="card">
+                  <div
+                    style={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: 10,
+                      background: "rgba(255,255,255,0.04)",
+                      display: "grid",
+                      placeItems: "center",
+                      marginBottom: 14,
+                    }}
+                  >
+                    <Icon size={20} color={f.color} />
                   </div>
-                  {isOpen && <div className="faq-a">{item.a}</div>}
+                  <h3 style={{ fontSize: "1.02rem", fontWeight: 700, marginBottom: 6 }}>{f.title}</h3>
+                  <p style={{ fontSize: "0.86rem", color: "#94A3B8" }}>{f.desc}</p>
                 </div>
               );
             })}
@@ -581,98 +446,35 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="site-footer">
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <a href="#" className="brand">
-              <span className="brand-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </span>
-              <span>MediSync 360</span>
-            </a>
-            <p>
-              Emergency hospital coordination connecting ambulances, hospitals, and dispatchers for
-              faster golden-hour decisions.
-            </p>
-          </div>
-
-          <div className="footer-col">
-            <h5>Platform</h5>
-            <ul>
-              <li><a href="#telemetry">Coordination Engine</a></li>
-              <li><a href="#capabilities">Capabilities</a></li>
-              <li><a href="#steps">Four Steps</a></li>
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h5>Overview</h5>
-            <ul>
-              <li><a href="#walkthrough">Live Walkthrough</a></li>
-              <li><a href="#faq">FAQ</a></li>
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h5>Access</h5>
-            <ul>
-              <li>
-                <a href="#walkthrough" onClick={() => setShowRoleModal(true)}>
-                  Switch Role View
-                </a>
-              </li>
-              <li>
-                <a href="#walkthrough" onClick={() => setPlaying(true)}>
-                  Run Interactive Demo
-                </a>
-              </li>
-            </ul>
+      {/* Hospitals Preview & About */}
+      <section id="hospitals" style={{ padding: "64px 20px", background: "#0B1120", borderTop: "1px solid rgba(148,163,184,0.1)" }}>
+        <div style={{ maxWidth: 1220, margin: "0 auto", textAlign: "center" }}>
+          <h2 style={{ fontSize: "1.85rem", fontWeight: 800, marginBottom: 10 }}>
+            Ready to test the full multi-role platform?
+          </h2>
+          <p style={{ color: "#94A3B8", maxWidth: 620, margin: "0 auto 26px" }}>
+            Sign in with any of the 4 role dashboards — Emergency Dispatcher, Hospital Administrator,
+            Ambulance Operator, or System Administrator.
+          </p>
+          <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
+            <Link href="/login" className="btn-teal">
+              Launch Demo Role Login <ArrowRight size={16} />
+            </Link>
+            <Link href="/dashboard/dispatcher" className="btn-outline">
+              Open Dispatcher Console
+            </Link>
           </div>
         </div>
+      </section>
 
-        <div className="footer-bottom">
-          <span>
-            © 2026 MediSync 360 · Team Rock&amp;Roll · Lokmanya Tilak College of Engineering ·
-            Singularity 2.0
-          </span>
-          <span>Prototype only. In a real emergency in Maharashtra, call 108.</span>
+      <footer id="about" style={{ padding: "36px 20px", borderTop: "1px solid rgba(148,163,184,0.12)", textAlign: "center", color: "#94A3B8", fontSize: "0.82rem" }}>
+        <div style={{ fontWeight: 700, color: "#F8FAFC", marginBottom: 6 }}>
+          MediSync 360 · Team Rock&amp;Roll · Lokmanya Tilak College of Engineering · Singularity 2.0
+        </div>
+        <div>
+          Demonstration prototype using simulated Mumbai hospital &amp; traffic feeds. In a real emergency in Maharashtra, call 108.
         </div>
       </footer>
-
-      {/* Role Selector Modal */}
-      {showRoleModal && (
-        <div className="modal-backdrop" onClick={() => setShowRoleModal(false)}>
-          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
-            <h3>Choose Workspace Role</h3>
-            <p>Preview MediSync 360 from any of the three connected emergency roles:</p>
-            <div className="role-list">
-              {[
-                ["Ambulance Crew", "One clear destination, flood-free route & backup hospital."],
-                ["Hospital Desk", "Accept or decline Ready-to-Receive requests & update beds."],
-                ["Central Dispatcher", "Monitor every active case & override routing if needed."],
-              ].map(([role, desc]) => (
-                <button
-                  key={role}
-                  className="role-btn"
-                  onClick={() => {
-                    setActiveRole(role);
-                    setShowRoleModal(false);
-                  }}
-                >
-                  <strong>{role}</strong>
-                  <span>{desc}</span>
-                </button>
-              ))}
-            </div>
-            <button className="btn-secondary" onClick={() => setShowRoleModal(false)}>
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-    </>
+    </div>
   );
 }

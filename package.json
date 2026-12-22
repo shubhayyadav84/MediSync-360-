@@ -1,1 +1,1 @@
-{"name":"medisync-360","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"next":"^15","react":"^19","react-dom":"^19"}}
+{"name":"medisync-360","private":true,"scripts":{"dev":"next dev","build":"next build","start":"next start"},"dependencies":{"firebase":"^13.5.1","framer-motion":"^15.0.3","leaflet":"^1.9.4","lucide-react":"^1.95.0","next":"^15","react":"^19","react-dom":"^19","react-leaflet":"^5.0.0","recharts":"^3.11.3"}}
