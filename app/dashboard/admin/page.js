@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { HeartPulse, LogOut, PlusCircle, RefreshCw, Shield } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
+import SidebarAccountFooter from "../../../components/SidebarAccountFooter";
+import ProfileSettingsView from "../../../components/ProfileSettingsView";
 
 export default function AdminDashboard() {
   const router = useRouter();
@@ -22,6 +24,7 @@ export default function AdminDashboard() {
     tier: "Tertiary Care",
   });
   const [toast, setToast] = useState("");
+  const [showSettings, setShowSettings] = useState(false);
 
   function notify(msg) {
     setToast(msg);
@@ -91,9 +94,7 @@ export default function AdminDashboard() {
           <Link href="/dashboard/dispatcher" className="btn-outline btn-sm">Switch: Dispatcher</Link>
           <Link href="/dashboard/hospital" className="btn-outline btn-sm">Switch: Hospital Desk</Link>
           <Link href="/dashboard/ambulance" className="btn-outline btn-sm">Switch: Ambulance</Link>
-          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
-            <LogOut size={16} /> Logout
-          </Link>
+          <SidebarAccountFooter onOpenSettings={() => setShowSettings((s) => !s)} />
         </div>
       </aside>
 
@@ -116,6 +117,10 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {showSettings ? (
+          <ProfileSettingsView />
+        ) : (
+        <>
         <div className="kpi-grid">
           <div className="kpi-card">
             <div className="kpi-label">Registered Hospitals</div>
@@ -175,6 +180,8 @@ export default function AdminDashboard() {
             </table>
           </div>
         </div>
+        </>
+        )}
       </main>
     </div>
   );

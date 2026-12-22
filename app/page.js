@@ -135,7 +135,7 @@ export default function HomePage() {
         router.push(roleRoutes[user?.role] || "/dashboard/dispatcher");
         return;
       }
-    } catch {}
+    } catch { }
     router.push("/login");
   }
 
@@ -144,7 +144,7 @@ export default function HomePage() {
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) setLiveHospitals(data.slice(0, 4));
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {

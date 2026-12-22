@@ -6,6 +6,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Ambulance, HeartPulse, LogOut, Navigation, RefreshCw } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
+import SidebarAccountFooter from "../../../components/SidebarAccountFooter";
+import ProfileSettingsView from "../../../components/ProfileSettingsView";
 
 const LeafletMap = dynamic(() => import("../../../components/LeafletMap"), { ssr: false });
 
@@ -28,6 +30,7 @@ export default function AmbulanceDashboard() {
   const [floodZones, setFloodZones] = useState([]);
   const [routeCoords, setRouteCoords] = useState([]);
   const [toast, setToast] = useState("");
+  const [showSettings, setShowSettings] = useState(false);
 
   function notify(msg) {
     setToast(msg);
@@ -137,9 +140,7 @@ export default function AmbulanceDashboard() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Link href="/dashboard/dispatcher" className="btn-outline btn-sm">Switch: Dispatcher</Link>
           <Link href="/dashboard/hospital" className="btn-outline btn-sm">Switch: Hospital Desk</Link>
-          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
-            <LogOut size={16} /> Logout
-          </Link>
+          <SidebarAccountFooter onOpenSettings={() => setShowSettings((s) => !s)} />
         </div>
       </aside>
 
@@ -170,6 +171,9 @@ export default function AmbulanceDashboard() {
           </div>
         )}
 
+        {showSettings ? (
+          <ProfileSettingsView />
+        ) : (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: 20 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div className="card">
@@ -220,6 +224,7 @@ export default function AmbulanceDashboard() {
             />
           </div>
         </div>
+        )}
       </main>
     </div>
   );

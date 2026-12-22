@@ -36,6 +36,8 @@ import {
   YAxis,
 } from "recharts";
 import { apiFetch } from "../../../lib/api";
+import SidebarAccountFooter from "../../../components/SidebarAccountFooter";
+import ProfileSettingsView from "../../../components/ProfileSettingsView";
 
 const LeafletMap = dynamic(() => import("../../../components/LeafletMap"), { ssr: false });
 
@@ -378,13 +380,11 @@ export default function DispatcherDashboard() {
           </nav>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 14, borderTop: "1px solid rgba(148,163,184,0.14)" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Link href="/dashboard/hospital" className="btn-outline btn-sm">
             Switch: Hospital Desk
           </Link>
-          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
-            <LogOut size={16} /> Logout
-          </Link>
+          <SidebarAccountFooter onOpenSettings={() => setTab("settings")} />
         </div>
       </aside>
 
@@ -950,16 +950,7 @@ export default function DispatcherDashboard() {
 
         {/* SETTINGS TAB */}
         {tab === "settings" && (
-          <div className="card" style={{ maxWidth: 640 }}>
-            <h2 style={{ fontSize: "1.15rem", fontWeight: 800, marginBottom: 10 }}>System &amp; Simulation Settings</h2>
-            <p style={{ color: "#94A3B8", fontSize: "0.86rem", marginBottom: 16 }}>
-              This prototype is connected to Neon PostgreSQL and Google Gemini for structured pre-alerts.
-              All Mumbai hospital capacities and flood zones are clearly labelled simulated data.
-            </p>
-            <button className="btn-teal" onClick={resetDemo} disabled={loading}>
-              Reset &amp; Re-Seed Demo Database
-            </button>
-          </div>
+          <ProfileSettingsView onResetDemo={resetDemo} loading={loading} />
         )}
       </main>
     </div>

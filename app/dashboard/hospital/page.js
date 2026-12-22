@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Building2, CheckCircle2, HeartPulse, LogOut, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
 import { apiFetch } from "../../../lib/api";
+import SidebarAccountFooter from "../../../components/SidebarAccountFooter";
+import ProfileSettingsView from "../../../components/ProfileSettingsView";
 
 export default function HospitalDashboard() {
   const router = useRouter();
@@ -14,6 +16,7 @@ export default function HospitalDashboard() {
   const [preAlerts, setPreAlerts] = useState([]);
   const [toast, setToast] = useState("");
   const [form, setForm] = useState(null);
+  const [showSettings, setShowSettings] = useState(false);
 
   function notify(msg) {
     setToast(msg);
@@ -114,9 +117,7 @@ export default function HospitalDashboard() {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Link href="/dashboard/dispatcher" className="btn-outline btn-sm">Switch: Dispatcher</Link>
           <Link href="/dashboard/ambulance" className="btn-outline btn-sm">Switch: Ambulance</Link>
-          <Link href="/login" onClick={() => localStorage.removeItem("medisync_user")} className="dash-nav-btn" style={{ color: "#F87171" }}>
-            <LogOut size={16} /> Logout
-          </Link>
+          <SidebarAccountFooter onOpenSettings={() => setShowSettings((s) => !s)} />
         </div>
       </aside>
 
@@ -142,6 +143,10 @@ export default function HospitalDashboard() {
           </div>
         )}
 
+        {showSettings ? (
+          <ProfileSettingsView />
+        ) : (
+        <>
         <div className="kpi-grid">
           <div className="kpi-card">
             <div className="kpi-label">Available ICU Beds</div>
@@ -278,6 +283,8 @@ export default function HospitalDashboard() {
               </div>
             ))}
           </div>
+        )}
+        </>
         )}
       </main>
     </div>
