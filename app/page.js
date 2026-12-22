@@ -216,15 +216,46 @@ export default function HomePage() {
       {/* Hero Section */}
       <section
         style={{
-          padding: "68px 20px 72px",
+          position: "relative",
+          overflow: "hidden",
+          padding: "136px 20px 72px",
           marginTop: -64,
-          paddingTop: 124,
           background:
-            "radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.07), transparent 55%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
+            "radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.09), transparent 55%), linear-gradient(180deg, #ffffff 0%, #f8fafc 100%)",
           textAlign: "center",
         }}
       >
-        <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+        {/* Subtle Animated Ambient Orbs */}
+        <motion.div
+          animate={{ x: [0, 24, 0], y: [0, -16, 0], opacity: [0.35, 0.55, 0.35] }}
+          transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+          style={{
+            position: "absolute",
+            top: 80,
+            left: "12%",
+            width: 260,
+            height: 260,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(37,99,235,0.16), transparent 70%)",
+            pointerEvents: "none",
+          }}
+        />
+        <motion.div
+          animate={{ x: [0, -24, 0], y: [0, 18, 0], opacity: [0.3, 0.5, 0.3] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          style={{
+            position: "absolute",
+            top: 120,
+            right: "10%",
+            width: 280,
+            height: 280,
+            borderRadius: "50%",
+            background: "radial-gradient(circle, rgba(5,150,105,0.14), transparent 70%)",
+            pointerEvents: "none",
+          }}
+        />
+
+        <div style={{ maxWidth: 1000, margin: "0 auto", position: "relative", zIndex: 1 }}>
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -279,12 +310,20 @@ export default function HomePage() {
             </p>
 
             <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap", marginBottom: 46 }}>
-              <button type="button" onClick={handleLaunchDashboard} className="btn-dark">
+              <motion.button
+                type="button"
+                onClick={handleLaunchDashboard}
+                className="btn-dark"
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+              >
                 Launch Dashboard <ArrowRight size={16} />
-              </button>
-              <Link href="/login" className="btn-outline" style={{ borderRadius: 999, padding: "11px 22px" }}>
-                Get Started / Sign In
-              </Link>
+              </motion.button>
+              <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.97 }}>
+                <Link href="/login" className="btn-outline" style={{ borderRadius: 999, padding: "11px 22px" }}>
+                  Get Started / Sign In
+                </Link>
+              </motion.div>
             </div>
           </motion.div>
 
@@ -454,13 +493,18 @@ export default function HomePage() {
                   LIVE TELEMETRY
                 </div>
                 {[
-                  ["Readiness Engine", activeStage >= 1 ? "96 / 100" : "scanning", "#059669"],
-                  ["Hospital B Desk", activeStage >= 2 ? "accepted" : "pending", "#2563eb"],
-                  ["Backup Lock", activeStage >= 2 ? "standby" : "queued", "#d97706"],
-                  ["Pre-Alert AI", activeStage >= 3 ? "sent" : "waiting", "#059669"],
-                ].map(([k, v, c]) => (
-                  <div
+                  ["Readiness Engine", activeStage >= 1 ? "96 / 100" : "scanning", "#059669", 1],
+                  ["Hospital B Desk", activeStage >= 2 ? "accepted" : "pending", "#2563eb", 2],
+                  ["Backup Lock", activeStage >= 2 ? "standby" : "queued", "#d97706", 2],
+                  ["Pre-Alert AI", activeStage >= 3 ? "sent" : "waiting", "#059669", 3],
+                ].map(([k, v, c, stageIdx]) => (
+                  <motion.div
                     key={k}
+                    animate={{
+                      scale: activeStage === stageIdx ? 1.03 : 1,
+                      borderColor: activeStage === stageIdx ? c : "#f1f5f9",
+                    }}
+                    transition={{ duration: 0.3 }}
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
@@ -475,7 +519,7 @@ export default function HomePage() {
                   >
                     <span style={{ fontWeight: 600, color: "#334155" }}>{k}</span>
                     <span style={{ fontFamily: "var(--font-mono)", fontWeight: 700, color: c }}>{v}</span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -539,60 +583,76 @@ export default function HomePage() {
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 18 }}>
-            {STEPS.map((s, idx) => (
-              <motion.article
-                key={s.step}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.07 }}
-                whileHover={{ y: -6 }}
-                style={{
-                  position: "relative",
-                  borderRadius: 18,
-                  padding: "28px 22px",
-                  minHeight: 235,
-                  color: "#ffffff",
-                  background: s.gradient,
-                  overflow: "hidden",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "flex-end",
-                  boxShadow: "0 16px 36px -14px rgba(15, 23, 42, 0.28)",
-                }}
-              >
-                <svg
-                  style={{ position: "absolute", inset: 0, opacity: 0.26, pointerEvents: "none" }}
-                  viewBox="0 0 240 160"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <circle cx="40" cy="36" r="2.5" fill="#fff" />
-                  <circle cx="110" cy="24" r="2" fill="#fff" />
-                  <circle cx="185" cy="48" r="2.5" fill="#fff" />
-                  <circle cx="80" cy="90" r="2" fill="#fff" />
-                  <circle cx="155" cy="100" r="2" fill="#fff" />
-                  <path d="M40 36L110 24L185 48M110 24L80 90L155 100L185 48" stroke="#fff" strokeWidth="1" />
-                </svg>
-                <span
+            {STEPS.map((s, idx) => {
+              const isHighlighted = activeStage === idx;
+              return (
+                <motion.article
+                  key={s.step}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  animate={{
+                    y: isHighlighted ? -6 : 0,
+                    boxShadow: isHighlighted
+                      ? "0 22px 44px -12px rgba(37, 99, 235, 0.42)"
+                      : "0 16px 36px -14px rgba(15, 23, 42, 0.25)",
+                  }}
+                  transition={{ duration: 0.4, delay: idx * 0.06 }}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                  onClick={() => {
+                    setAutoPlay(false);
+                    setActiveStage(idx);
+                  }}
                   style={{
                     position: "relative",
-                    alignSelf: "flex-start",
-                    padding: "4px 10px",
-                    borderRadius: 999,
-                    background: "rgba(255,255,255,0.18)",
-                    fontSize: "0.68rem",
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    marginBottom: 12,
+                    borderRadius: 18,
+                    padding: "28px 22px",
+                    minHeight: 235,
+                    color: "#ffffff",
+                    background: s.gradient,
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "flex-end",
+                    border: isHighlighted ? "2px solid rgba(255,255,255,0.65)" : "2px solid transparent",
                   }}
                 >
-                  {s.step}
-                </span>
-                <h3 style={{ position: "relative", fontSize: "1.15rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
-                <p style={{ position: "relative", fontSize: "0.84rem", color: "rgba(255,255,255,0.9)" }}>{s.desc}</p>
-              </motion.article>
-            ))}
+                  <motion.svg
+                    animate={{ opacity: [0.22, 0.42, 0.22], scale: [1, 1.04, 1] }}
+                    transition={{ duration: 3.5 + idx * 0.5, repeat: Infinity, ease: "easeInOut" }}
+                    style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+                    viewBox="0 0 240 160"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle cx="40" cy="36" r="3" fill="#fff" />
+                    <circle cx="110" cy="24" r="2.5" fill="#fff" />
+                    <circle cx="185" cy="48" r="3" fill="#fff" />
+                    <circle cx="80" cy="90" r="2.5" fill="#fff" />
+                    <circle cx="155" cy="100" r="2.5" fill="#fff" />
+                    <path d="M40 36L110 24L185 48M110 24L80 90L155 100L185 48" stroke="#fff" strokeWidth="1.2" />
+                  </motion.svg>
+                  <span
+                    style={{
+                      position: "relative",
+                      alignSelf: "flex-start",
+                      padding: "4px 10px",
+                      borderRadius: 999,
+                      background: isHighlighted ? "rgba(255,255,255,0.3)" : "rgba(255,255,255,0.18)",
+                      fontSize: "0.68rem",
+                      fontWeight: 700,
+                      letterSpacing: "0.08em",
+                      marginBottom: 12,
+                    }}
+                  >
+                    {s.step}
+                  </span>
+                  <h3 style={{ position: "relative", fontSize: "1.15rem", fontWeight: 700, marginBottom: 8 }}>{s.title}</h3>
+                  <p style={{ position: "relative", fontSize: "0.84rem", color: "rgba(255,255,255,0.9)" }}>{s.desc}</p>
+                </motion.article>
+              );
+            })}
           </div>
         </div>
       </section>
